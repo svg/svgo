@@ -109,4 +109,11 @@ describe('svgo', () => {
     });
     expect(normalize(result.data)).toStrictEqual(expected);
   });
+  it('should keep a marker referenced through the marker shorthand', async () => {
+    const [original, expected] = await parseFixture('marker-shorthand.svg.txt');
+    const result = optimize(original, {
+      path: 'input.svg',
+    });
+    expect(normalize(result.data)).toStrictEqual(expected);
+  });
 });

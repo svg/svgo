@@ -1,0 +1,13 @@
+Keep the middle vertex when the marker shorthand is set.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" d="M0 0 h20 h30"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" d="M0 0h20 30"/>
+</svg>

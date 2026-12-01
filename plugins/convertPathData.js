@@ -146,7 +146,8 @@ export const fn = (root, params) => {
             arcThreshold = makeArcs.threshold;
             arcTolerance = makeArcs.tolerance;
           }
-          const hasMarkerMid = computedStyle['marker-mid'] != null;
+          const hasMarkerMid =
+            computedStyle.marker != null || computedStyle['marker-mid'] != null;
 
           const maybeHasStroke =
             computedStyle.stroke &&
@@ -196,6 +197,7 @@ export const fn = (root, params) => {
             }
 
             const hasMarker =
+              node.attributes.marker != null ||
               node.attributes['marker-start'] != null ||
               node.attributes['marker-end'] != null;
             const isMarkersOnlyPath =
