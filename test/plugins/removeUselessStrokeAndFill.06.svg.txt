@@ -1,0 +1,13 @@
+Keep stroke attributes when the marker shorthand is set.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path stroke="none" stroke-width="5" marker="url(#m)" d="M0 0h10"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path stroke="none" stroke-width="5" marker="url(#m)" d="M0 0h10"/>
+</svg>

@@ -410,6 +410,7 @@ export const fn = (root, params) => {
           // keep single point paths for markers
           if (
             pathData.length === 1 &&
+            computedStyle.marker == null &&
             computedStyle['marker-start'] == null &&
             computedStyle['marker-end'] == null
           ) {

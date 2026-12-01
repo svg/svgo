@@ -1,0 +1,15 @@
+Do not merge paths that use the marker shorthand.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#m)" d="M0 0h10"/>
+    <path marker="url(#m)" d="M10 10h10"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#m)" d="M0 0h10"/>
+    <path marker="url(#m)" d="M10 10h10"/>
+</svg>

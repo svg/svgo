@@ -98,6 +98,7 @@ export const fn = (root, params) => {
 
           const computedStyle = computeStyle(stylesheet, child);
           if (
+            computedStyle.marker ||
             computedStyle['marker-start'] ||
             computedStyle['marker-mid'] ||
             computedStyle['marker-end'] ||

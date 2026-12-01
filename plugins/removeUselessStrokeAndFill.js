@@ -60,7 +60,7 @@ export const fn = (root, params) => {
         const stroke = computedStyle.stroke;
         const strokeOpacity = computedStyle['stroke-opacity'];
         const strokeWidth = computedStyle['stroke-width'];
-        const markerEnd = computedStyle['marker-end'];
+        const markerEnd = computedStyle.marker ?? computedStyle['marker-end'];
         const fill = computedStyle.fill;
         const fillOpacity = computedStyle['fill-opacity'];
         const computedParentStyle =
