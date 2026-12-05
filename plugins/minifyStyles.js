@@ -131,9 +131,14 @@ export const fn = (_root, { usage, ...params }) => {
               continue;
             }
 
-            // preserve cdata if necessary
+            // Preserve CDATA when necessary, but never leave the CDATA
+            // terminator in the minified CSS. Text nodes are entity-escaped by
+            // the stringifier.
             // TODO split cdata -> text optimization into separate plugin
-            if (cssText.indexOf('>') >= 0 || cssText.indexOf('<') >= 0) {
+            if (
+              (cssText.includes('>') || cssText.includes('<')) &&
+              !minified.includes(']]>')
+            ) {
               styleNode.children[0].type = 'cdata';
               styleNode.children[0].value = minified;
             } else {
