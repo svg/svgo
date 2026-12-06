@@ -17,7 +17,7 @@ import { getCommitRef } from './lib.js';
  * @property {number} expectMismatch
  *   Total SVGs that were expected to mismatch which did mismatch.
  * @property {number} ignored
- *   Number of SVGs that matched, but the the result don't affect the success
+ *   Number of SVGs that matched, but the result doesn't affect the success
  *   status anyway, and is not explicitly reported.
  *
  * @typedef Metrics
