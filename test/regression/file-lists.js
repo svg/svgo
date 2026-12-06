@@ -6,7 +6,7 @@
  *   All file lists are defined in `./lists`.
  *
  *   Syntax:
- *   * All entires must be written with POSIX file separators.
+ *   * All entries must be written with POSIX file separators.
  *   * Comments can be written by putting `#` at the start of the line.
  *   * Blank lines are ignored.
  */
