@@ -1,0 +1,51 @@
+Removing an ID selector after inlining its declarations must not remove the
+ID from the element when something else still references it, otherwise
+markers, gradients, or `<use>` targets break.
+
+See: https://github.com/svg/svgo/issues/2079
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+  <style>
+    .line { stroke: black; marker-end: url(#arrow); }
+    #arrow {}
+    #shape { fill: red; }
+    #nested { fill: blue; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10z"/>
+    </marker>
+    <path id="shape" d="M0 0h10v10z"/>
+    <path id="nested" d="M0 0h10v10z"/>
+  </defs>
+  <path class="line" d="M10 10L90 90"/>
+  <use href="#shape"/>
+  <use xlink:href="#shape" x="20"/>
+  <foreignObject width="10" height="10">
+    <svg xmlns="http://www.w3.org/2000/svg">
+      <use href="#nested"/>
+    </svg>
+  </foreignObject>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+    <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0L10 5L0 10z"/>
+        </marker>
+        <path id="shape" d="M0 0h10v10z" style="fill:red"/>
+        <path id="nested" d="M0 0h10v10z" style="fill:blue"/>
+    </defs>
+    <path d="M10 10L90 90" style="stroke:black;marker-end:url(#arrow)"/>
+    <use href="#shape"/>
+    <use xlink:href="#shape" x="20"/>
+    <foreignObject width="10" height="10">
+        <svg xmlns="http://www.w3.org/2000/svg">
+            <use href="#nested"/>
+        </svg>
+    </foreignObject>
+</svg>
