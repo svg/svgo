@@ -2,8 +2,9 @@ import * as csstree from 'css-tree';
 import { syntax } from 'csso';
 import { attrsGroups, pseudoClasses } from './_collections.js';
 import { detachNodeFromParent, querySelectorAll } from '../lib/xast.js';
-import { visitSkip } from '../lib/util/visit.js';
+import { visit, visitSkip } from '../lib/util/visit.js';
 import { compareSpecificity, includesAttrSelector } from '../lib/style.js';
+import { findReferences } from '../lib/svgo/tools.js';
 
 /**
  * @typedef InlineStylesParams
@@ -68,13 +69,35 @@ export const fn = (root, params) => {
    * }[]}
    */
   const selectors = [];
+  /**
+   * IDs referenced by attributes, inline styles, or stylesheets, such as
+   * `href="#id"` or `marker-end: url(#id)`. These must be kept even when a
+   * matched ID selector is removed.
+   *
+   * @type {Set<string>}
+   */
+  const referencedIds = new Set();
+
+  /**
+   * @param {import('../lib/types.js').XastElement} node
+   */
+  const collectReferences = (node) => {
+    for (const [name, value] of Object.entries(node.attributes)) {
+      for (const id of findReferences(name, value)) {
+        referencedIds.add(id);
+      }
+    }
+  };
 
   return {
     element: {
       enter: (node, parentNode) => {
         if (node.name === 'foreignObject') {
+          // styles are not inlined here, but its content can still reference IDs
+          visit(node, { element: { enter: collectReferences } }, parentNode);
           return visitSkip;
         }
+        collectReferences(node);
         if (node.name !== 'style' || node.children.length === 0) {
           return;
         }
@@ -90,6 +113,10 @@ export const fn = (root, params) => {
           .filter((child) => child.type === 'text' || child.type === 'cdata')
           .map((child) => child.value)
           .join('');
+
+        for (const id of findReferences('style', cssText)) {
+          referencedIds.add(id);
+        }
 
         /** @type {csstree.CssNode} */
         let cssAst;
@@ -357,6 +384,7 @@ export const fn = (root, params) => {
             if (
               firstSubSelector?.type === 'IdSelector' &&
               selectedEl.attributes.id === firstSubSelector.name &&
+              !referencedIds.has(firstSubSelector.name) &&
               !selectors.some((selector) =>
                 includesAttrSelector(
                   selector.item,
