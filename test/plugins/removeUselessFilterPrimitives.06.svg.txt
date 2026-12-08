@@ -1,0 +1,48 @@
+Leaves alone filters that share primitives through href, filters with
+animations and filters referencing unknown results.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <filter id="base">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="derived" xlink:href="#base"/>
+    <filter id="animated">
+        <feFlood flood-opacity="0" result="empty">
+            <animate attributeName="flood-opacity" to="1" dur="1s"/>
+        </feFlood>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="unknown">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur in="missing" stdDeviation="1"/>
+    </filter>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <filter id="base">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="derived" xlink:href="#base"/>
+    <filter id="animated">
+        <feFlood flood-opacity="0" result="empty">
+            <animate attributeName="flood-opacity" to="1" dur="1s"/>
+        </feFlood>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="unknown">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur in="missing" stdDeviation="1"/>
+    </filter>
+</svg>

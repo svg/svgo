@@ -1,0 +1,39 @@
+Handles an over composite with the transparent flood on top, a flood made
+transparent by its color or a style attribute, and a blend whose result is
+referenced later.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="a">
+        <feFlood flood-color="transparent" result="empty"/>
+        <feComposite in="empty" in2="SourceGraphic"/>
+        <feOffset dx="1"/>
+    </filter>
+    <filter id="b">
+        <feFlood style="flood-opacity:0%" result="empty"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blurred"/>
+        <feBlend in="blurred" in2="empty" result="shape"/>
+        <feOffset in="SourceAlpha" dx="1"/>
+        <feMerge>
+            <feMergeNode in="shape"/>
+            <feMergeNode/>
+        </feMerge>
+    </filter>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="a">
+        <feOffset dx="1"/>
+    </filter>
+    <filter id="b">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blurred"/>
+        <feOffset in="SourceAlpha" dx="1"/>
+        <feMerge>
+            <feMergeNode in="blurred"/>
+            <feMergeNode/>
+        </feMerge>
+    </filter>
+</svg>

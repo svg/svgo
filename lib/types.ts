@@ -91,6 +91,7 @@ export type BuiltinsWithOptionalParams = DefaultPlugins & {
   removeScripts: null;
   removeStyleElement: null;
   removeTitle: null;
+  removeUselessFilterPrimitives: null;
   removeViewBox: null;
   removeXlink: RemoveXlinkParams;
   removeXMLNS: null;
