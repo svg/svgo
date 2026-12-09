@@ -1,0 +1,30 @@
+Reduces a Figma layer blur, a transparent flood and a normal blend of the
+source graphic over it, to the blur alone.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+    <g filter="url(#blur)">
+        <circle cx="10" cy="10" r="4" fill="#d95c4b"/>
+    </g>
+    <defs>
+        <filter id="blur" x="4" y="4" width="12" height="12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur stdDeviation="1" result="effect1_foregroundBlur"/>
+        </filter>
+    </defs>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+    <g filter="url(#blur)">
+        <circle cx="10" cy="10" r="4" fill="#d95c4b"/>
+    </g>
+    <defs>
+        <filter id="blur" x="4" y="4" width="12" height="12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feGaussianBlur stdDeviation="1" result="effect1_foregroundBlur"/>
+        </filter>
+    </defs>
+</svg>

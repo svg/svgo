@@ -1,0 +1,26 @@
+Does nothing when the document has a style element, which could change
+whether a flood is transparent.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <style>feFlood { flood-opacity: 1 }</style>
+    <filter id="styled">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <style>
+        feFlood { flood-opacity: 1 }
+    </style>
+    <filter id="styled">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+</svg>

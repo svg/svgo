@@ -1,0 +1,81 @@
+Leaves alone blends that aren't no-ops, or whose removal would change the
+result: another blend mode, an opaque flood, a subregion on the blend or on
+its other input, a filter output that would become the source graphic, and
+floods still referenced elsewhere.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="mode">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend mode="multiply" in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="opaque">
+        <feFlood flood-opacity="0.5" result="half"/>
+        <feBlend in="SourceGraphic" in2="half"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="blendSubregion">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty" width="50%"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="inputSubregion">
+        <feOffset dx="1" width="50%" result="moved"/>
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="moved" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="output">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+    </filter>
+    <filter id="sharedFlood">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+        <feMerge>
+            <feMergeNode in="empty"/>
+            <feMergeNode/>
+        </feMerge>
+    </filter>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="mode">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend mode="multiply" in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="opaque">
+        <feFlood flood-opacity="0.5" result="half"/>
+        <feBlend in="SourceGraphic" in2="half"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="blendSubregion">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty" width="50%"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="inputSubregion">
+        <feOffset dx="1" width="50%" result="moved"/>
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="moved" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="output">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+    </filter>
+    <filter id="sharedFlood">
+        <feFlood flood-opacity="0" result="empty"/>
+        <feGaussianBlur stdDeviation="1" in="SourceGraphic"/>
+        <feMerge>
+            <feMergeNode in="empty"/>
+            <feMergeNode/>
+        </feMerge>
+    </filter>
+</svg>

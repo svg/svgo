@@ -1,0 +1,41 @@
+Reads the style attribute with CSS priority: an important declaration wins
+over a later one. Leaves a flood alone if its style attribute spells a flood
+property with uppercase letters.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="important">
+        <feFlood style="flood-opacity:1 !important; flood-opacity:0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="uppercase">
+        <feFlood flood-opacity="0" style="FLOOD-OPACITY:1" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="later">
+        <feFlood style="flood-opacity:1; flood-opacity:0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <filter id="important">
+        <feFlood style="flood-opacity:1 !important; flood-opacity:0" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="uppercase">
+        <feFlood flood-opacity="0" style="FLOOD-OPACITY:1" result="empty"/>
+        <feBlend in="SourceGraphic" in2="empty"/>
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+    <filter id="later">
+        <feGaussianBlur stdDeviation="1"/>
+    </filter>
+</svg>

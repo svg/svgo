@@ -1,0 +1,31 @@
+---
+title: removeUselessFilterPrimitives
+svgo:
+  pluginId: removeUselessFilterPrimitives
+---
+
+Removes filter primitives that output their input unchanged, and the fully transparent [`<feFlood>`](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feFlood) elements that fed them.
+
+An [`<feBlend>`](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feBlend) in `normal` mode, or an [`<feComposite>`](https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feComposite) with the `over` operator, that composites an image over a transparent flood (or a transparent flood over an image) outputs that image unchanged. References to the blend are pointed at the image instead, and the flood is removed once nothing references it.
+
+Design tools emit these. For example, Figma exports a layer blur as:
+
+```xml
+<filter id="blur" x="0" y="0" width="12" height="12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+  <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+  <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+  <feGaussianBlur stdDeviation="1" result="effect1_foregroundBlur"/>
+</filter>
+```
+
+which this plugin reduces to:
+
+```xml
+<filter id="blur" x="0" y="0" width="12" height="12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+  <feGaussianBlur stdDeviation="1" result="effect1_foregroundBlur"/>
+</filter>
+```
+
+Besides saving bytes, this lets renderers with partial filter support, which skip a filter that has any primitive they don't implement, draw it.
+
+A filter is left unchanged when the result can't be proven identical: when it inherits or shares primitives through `href`, references a result that doesn't exist, when the blend or composite has its own subregion (`x`, `y`, `width` or `height`), or when removing it would shrink the default subregion of a primitive that consumes it. The plugin does nothing if the document has `<style>` elements, animations or scripts, since these can change a flood's opacity, and it leaves a flood alone if its `style` attribute spells `flood-opacity` or `flood-color` with uppercase letters.
