@@ -62,8 +62,8 @@ const subregionAttrs = ['x', 'y', 'width', 'height'];
  * the blur. This reduces it to the blur alone.
  *
  * A filter is left alone if the rewrite can't be proven to give the same
- * result: when it inherits or shares primitives through `href`, contains
- * animations, references an unknown result, or when removing a primitive would
+ * result: when it inherits or shares primitives through `href`, references an
+ * unknown result, or when removing a primitive would
  * change the default subregion of a primitive that consumes it.
  *
  * @author Ali Ebrahim
@@ -79,7 +79,13 @@ export const fn = (root) => {
   visit(root, {
     element: {
       enter: (node) => {
-        if (node.name === 'style' || hasScripts(node)) {
+        // Animations can target a primitive from anywhere in the document,
+        // e.g. an <animate href="#flood"> that makes a flood opaque.
+        if (
+          node.name === 'style' ||
+          elemsGroups.animation.has(node.name) ||
+          hasScripts(node)
+        ) {
           deoptimized = true;
         }
         const href = node.attributes.href ?? node.attributes['xlink:href'];
@@ -266,6 +272,15 @@ const sameTarget = (a, b) =>
 const isTransparentFlood = (node, stylesheet) => {
   if (node.name !== 'feFlood') {
     return false;
+  }
+  // CSS property names are case-insensitive, but computeStyle only reads
+  // lowercase ones, so it would miss e.g. FLOOD-OPACITY:1.
+  for (const match of (node.attributes.style ?? '').matchAll(
+    /flood-(?:opacity|color)/gi,
+  )) {
+    if (match[0] !== match[0].toLowerCase()) {
+      return false;
+    }
   }
   const style = computeStyle(stylesheet, node);
   const opacity = style['flood-opacity'];
