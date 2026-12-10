@@ -1,0 +1,32 @@
+Preserve groups when moving the inline style would override the child's own presentation attributes.
+See issue #2350 for context.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g style="fill:red">
+        <circle fill="green" cx="50" cy="50" r="50"/>
+    </g>
+    <g style="fill:red">
+        <circle cx="50" cy="50" r="50"/>
+    </g>
+    <g style="fill:green">
+        <circle fill="green" cx="50" cy="50" r="50"/>
+    </g>
+    <g style="marker:url(#a)">
+        <path marker-start="url(#b)" d="M0 0"/>
+    </g>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g style="fill:red">
+        <circle fill="green" cx="50" cy="50" r="50"/>
+    </g>
+    <circle cx="50" cy="50" r="50" style="fill:red"/>
+    <circle fill="green" cx="50" cy="50" r="50" style="fill:green"/>
+    <g style="marker:url(#a)">
+        <path marker-start="url(#b)" d="M0 0"/>
+    </g>
+</svg>

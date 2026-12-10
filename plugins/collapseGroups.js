@@ -1,4 +1,8 @@
-import { collectStylesheet, computeStyle } from '../lib/style.js';
+import {
+  collectStylesheet,
+  computeStyle,
+  parseStyleDeclarations,
+} from '../lib/style.js';
 import { elemsGroups, inheritableAttrs } from './_collections.js';
 
 export const name = 'collapseGroups';
@@ -20,6 +24,67 @@ const hasAnimatedAttr = (node, name) => {
     for (const child of node.children) {
       if (hasAnimatedAttr(child, name)) {
         return true;
+      }
+    }
+  }
+  return false;
+};
+
+/**
+ * Shorthand properties in a group's inline style that also set the listed
+ * longhand properties on the child.
+ *
+ * @type {Record<string, string[]>}
+ */
+const styleShorthands = {
+  marker: ['marker-start', 'marker-mid', 'marker-end'],
+  font: [
+    'font-style',
+    'font-variant',
+    'font-weight',
+    'font-stretch',
+    'font-size',
+    'line-height',
+    'font-family',
+  ],
+};
+
+/**
+ * Moving a group's inline style onto its child raises the declarations above
+ * the child's own presentation attributes and stylesheet rules, which they
+ * previously only inherited through. If the child sets any of the same
+ * properties itself to a different value, the move would change rendering.
+ *
+ * @param {import('../lib/types.js').Stylesheet} stylesheet
+ * @param {string} style
+ * @param {import('../lib/types.js').XastElement} child
+ * @returns {boolean}
+ */
+const styleConflictsWithChild = (stylesheet, style, child) => {
+  const childStyle = computeStyle(stylesheet, child);
+  for (const { name, value } of parseStyleDeclarations(style)) {
+    if (name === 'all') {
+      if (Object.keys(child.attributes).length !== 0) {
+        return true;
+      }
+      continue;
+    }
+    for (const prop of [name, ...(styleShorthands[name] || [])]) {
+      if (hasAnimatedAttr(child, prop)) {
+        return true;
+      }
+      const attrValue = child.attributes[prop];
+      if (attrValue != null && attrValue !== value && attrValue !== 'inherit') {
+        return true;
+      }
+      const computed = childStyle[prop];
+      if (computed != null && !computed.inherited) {
+        if (
+          computed.type === 'dynamic' ||
+          (computed.value !== value && computed.value !== 'inherit')
+        ) {
+          return true;
+        }
       }
     }
   }
@@ -90,6 +155,16 @@ export const fn = (root) => {
             for (const [name, value] of Object.entries(node.attributes)) {
               // avoid copying to not conflict with animated attribute
               if (hasAnimatedAttr(firstChild, name)) {
+                return;
+              }
+
+              // an inline style moved onto the child would override the
+              // child's own presentation attributes and stylesheet rules
+              if (
+                name === 'style' &&
+                newChildElemAttrs.style == null &&
+                styleConflictsWithChild(stylesheet, value, firstChild)
+              ) {
                 return;
               }
 
