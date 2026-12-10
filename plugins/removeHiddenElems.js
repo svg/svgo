@@ -1,7 +1,11 @@
 import { elemsGroups } from './_collections.js';
 import { detachNodeFromParent, querySelector } from '../lib/xast.js';
 import { visit, visitSkip } from '../lib/util/visit.js';
-import { collectStylesheet, computeStyle } from '../lib/style.js';
+import {
+  collectStylesheet,
+  computeStyle,
+  maybeHasStyleValue,
+} from '../lib/style.js';
 import { parsePathData } from '../lib/path.js';
 import { findReferences, hasScripts } from '../lib/svgo/tools.js';
 
@@ -410,8 +414,9 @@ export const fn = (root, params) => {
           // keep single point paths for markers
           if (
             pathData.length === 1 &&
-            computedStyle['marker-start'] == null &&
-            computedStyle['marker-end'] == null
+            !['marker', 'marker-start', 'marker-end'].some((name) =>
+              maybeHasStyleValue(computedStyle, name),
+            )
           ) {
             removeElement(node, parentNode);
             return;

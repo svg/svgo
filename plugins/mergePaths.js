@@ -1,4 +1,8 @@
-import { collectStylesheet, computeStyle } from '../lib/style.js';
+import {
+  collectStylesheet,
+  computeStyle,
+  maybeHasStyleValue,
+} from '../lib/style.js';
 import { intersects, js2path, path2js } from './_path.js';
 import { includesUrlReference } from '../lib/svgo/tools.js';
 
@@ -98,9 +102,9 @@ export const fn = (root, params) => {
 
           const computedStyle = computeStyle(stylesheet, child);
           if (
-            computedStyle['marker-start'] ||
-            computedStyle['marker-mid'] ||
-            computedStyle['marker-end'] ||
+            ['marker', 'marker-start', 'marker-mid', 'marker-end'].some(
+              (name) => maybeHasStyleValue(computedStyle, name),
+            ) ||
             computedStyle['clip-path'] ||
             computedStyle['mask'] ||
             computedStyle['mask-image'] ||

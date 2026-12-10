@@ -1,0 +1,16 @@
+Keep stroke attributes when the marker shorthand is used, as stroke-width may affect the marker size.
+See issue #2297 for context.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" stroke="none" stroke-width="2" d="M0 0h10"/>
+    <path marker="none" stroke="none" stroke-width="2" d="M0 0h10"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" stroke="none" stroke-width="2" d="M0 0h10"/>
+    <path marker="none" d="M0 0h10"/>
+</svg>

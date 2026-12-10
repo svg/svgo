@@ -1,6 +1,10 @@
 import { detachNodeFromParent } from '../lib/xast.js';
 import { visit, visitSkip } from '../lib/util/visit.js';
-import { collectStylesheet, computeStyle } from '../lib/style.js';
+import {
+  collectStylesheet,
+  computeStyle,
+  maybeHasStyleValue,
+} from '../lib/style.js';
 import { hasScripts } from '../lib/svgo/tools.js';
 import { elemsGroups } from './_collections.js';
 
@@ -60,7 +64,9 @@ export const fn = (root, params) => {
         const stroke = computedStyle.stroke;
         const strokeOpacity = computedStyle['stroke-opacity'];
         const strokeWidth = computedStyle['stroke-width'];
-        const markerEnd = computedStyle['marker-end'];
+        const maybeHasMarkerEnd = ['marker', 'marker-end'].some((name) =>
+          maybeHasStyleValue(computedStyle, name),
+        );
         const fill = computedStyle.fill;
         const fillOpacity = computedStyle['fill-opacity'];
         const computedParentStyle =
@@ -88,7 +94,7 @@ export const fn = (root, params) => {
               (strokeWidth != null &&
                 strokeWidth.type === 'static' &&
                 strokeWidth.value === '0') ||
-              markerEnd == null
+              !maybeHasMarkerEnd
             ) {
               for (const name of Object.keys(node.attributes)) {
                 if (name.startsWith('stroke')) {
