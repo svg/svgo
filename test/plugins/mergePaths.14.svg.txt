@@ -1,0 +1,19 @@
+Do not merge paths with the marker shorthand, merge when it is none.
+See issue #2297 for context.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" d="M0 0h10"/>
+    <path marker="url(#dot)" d="M20 20h10"/>
+    <path marker="none" d="M0 0h10"/>
+    <path marker="none" d="M20 20h10"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" d="M0 0h10"/>
+    <path marker="url(#dot)" d="M20 20h10"/>
+    <path marker="none" d="M0 0h10M20 20h10"/>
+</svg>

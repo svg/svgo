@@ -1,0 +1,20 @@
+Preserve vertices when the marker shorthand is used, collapse when it is none.
+See issue #2297 for context.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" d="M0 0 h20 h30"/>
+    <path marker="none" d="M0 0 h20 h30"/>
+    <path marker="url(#dot)" d="M5 5h0"/>
+    <path marker="none" d="M5 5h0"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path marker="url(#dot)" d="M0 0h20 30"/>
+    <path marker="none" d="M0 0h50"/>
+    <path marker="url(#dot)" d="M5 5z"/>
+    <path marker="none" d="M5 5"/>
+</svg>

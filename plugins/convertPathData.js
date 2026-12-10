@@ -1,7 +1,11 @@
 import { js2path, path2js } from './_path.js';
 import { pathElems } from './_collections.js';
 import { applyTransforms } from './applyTransforms.js';
-import { collectStylesheet, computeStyle } from '../lib/style.js';
+import {
+  collectStylesheet,
+  computeStyle,
+  maybeHasStyleValue,
+} from '../lib/style.js';
 import { visit } from '../lib/util/visit.js';
 import { cleanupOutData, toFixed } from '../lib/svgo/tools.js';
 
@@ -146,7 +150,9 @@ export const fn = (root, params) => {
             arcThreshold = makeArcs.threshold;
             arcTolerance = makeArcs.tolerance;
           }
-          const hasMarkerMid = computedStyle['marker-mid'] != null;
+          const hasMarkerMid = ['marker', 'marker-mid'].some((name) =>
+            maybeHasStyleValue(computedStyle, name),
+          );
 
           const maybeHasStroke =
             computedStyle.stroke &&
@@ -195,9 +201,16 @@ export const fn = (root, params) => {
               data = convertToMixed(data, newParams);
             }
 
-            const hasMarker =
-              node.attributes['marker-start'] != null ||
-              node.attributes['marker-end'] != null;
+            const hasMarker = [
+              'marker',
+              'marker-start',
+              'marker-mid',
+              'marker-end',
+            ].some(
+              (name) =>
+                node.attributes[name] != null &&
+                node.attributes[name] !== 'none',
+            );
             const isMarkersOnlyPath =
               hasMarker &&
               includesVertices &&
