@@ -1,0 +1,21 @@
+Keep shape types referenced by CSS while converting unrelated shapes
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <line x1="6" y1="6" x2="14" y2="14"/>
+    <line x1="6" y1="14" x2="14" y2="6"/>
+    <rect class="rect" width="10" height="10"/>
+    <style>line { stroke: navy } .rect { fill: red }</style>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <line x1="6" y1="6" x2="14" y2="14"/>
+    <line x1="6" y1="14" x2="14" y2="6"/>
+    <path class="rect" d="M0 0H10V10H0z"/>
+    <style>
+        line { stroke: navy } .rect { fill: red }
+    </style>
+</svg>

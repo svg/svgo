@@ -1,0 +1,21 @@
+Do not expose a shape to a path selector
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <style>@media screen { circle + :hover + path { fill: red } }</style>
+    <circle r="1"/>
+    <circle r="2"/>
+    <rect width="10" height="10"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <style>
+        @media screen { circle + :hover + path { fill: red } }
+    </style>
+    <circle r="1"/>
+    <circle r="2"/>
+    <rect width="10" height="10"/>
+</svg>

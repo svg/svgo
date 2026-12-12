@@ -1,5 +1,6 @@
+import * as csstree from 'css-tree';
 import { stringifyPathData } from '../lib/path.js';
-import { detachNodeFromParent } from '../lib/xast.js';
+import { detachNodeFromParent, querySelectorAll } from '../lib/xast.js';
 
 /**
  * @typedef ConvertShapeToPathParams
@@ -11,6 +12,35 @@ export const name = 'convertShapeToPath';
 export const description = 'converts basic shapes to more compact path form';
 
 const regNumber = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g;
+
+/**
+ * @param {import('../lib/types.js').XastRoot} root
+ * @returns {Set<string>}
+ */
+function collectTypeSelectors(root) {
+  const names = new Set();
+  for (const style of querySelectorAll(root, 'style')) {
+    if (
+      style.type !== 'element' ||
+      (style.attributes.type && style.attributes.type !== 'text/css')
+    ) {
+      continue;
+    }
+
+    const css = style.children
+      .filter((child) => child.type === 'text' || child.type === 'cdata')
+      .map((child) => child.value)
+      .join('');
+    const ast = csstree.parse(css, { parseValue: false });
+    csstree.walk(ast, (node) => {
+      if (node.type === 'TypeSelector') {
+        const name = node.name.slice(node.name.lastIndexOf('|') + 1);
+        names.add(csstree.ident.decode(name));
+      }
+    });
+  }
+  return names;
+}
 
 /**
  * Converts basic shape to more compact path. It also allows further
@@ -26,9 +56,19 @@ const regNumber = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g;
 export const fn = (root, params) => {
   const { convertArcs = false, floatPrecision: precision } = params;
 
+  // Renaming a shape can remove a match for its type or introduce one for path.
+  const typeSelectors = collectTypeSelectors(root);
+  if (typeSelectors.has('path')) {
+    return null;
+  }
+
   return {
     element: {
       enter: (node, parentNode) => {
+        if (typeSelectors.has(node.name)) {
+          return;
+        }
+
         // convert rect to path
         if (
           node.name === 'rect' &&
