@@ -1,0 +1,30 @@
+Keep the transform when an animation replaces the path data, but still apply it
+when only opacity is animated.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path transform="translate(8)" d="M0 0h4v4z">
+        <animate attributeName="d" values="M0 0h4v4z;M0 0h4v8z" dur="2s"/>
+    </path>
+    <path transform="translate(8)" d="M0 0h4v4z">
+        <set attributeName="d" to="M0 0h4v8z"/>
+    </path>
+    <path transform="translate(8)" d="M0 0h4v4z">
+        <animate attributeName="opacity" values="0;1" dur="2s"/>
+    </path>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path transform="translate(8)" d="M0 0h4v4z">
+        <animate attributeName="d" values="M0 0h4v4z;M0 0h4v8z" dur="2s"/>
+    </path>
+    <path transform="translate(8)" d="M0 0h4v4z">
+        <set attributeName="d" to="M0 0h4v8z"/>
+    </path>
+    <path d="M8 0h4v4z">
+        <animate attributeName="opacity" values="0;1" dur="2s"/>
+    </path>
+</svg>

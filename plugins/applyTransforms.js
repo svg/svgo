@@ -4,7 +4,11 @@ import {
   transformArc,
   transformsMultiply,
 } from './_transforms.js';
-import { attrsGroupsDefaults, referencesProps } from './_collections.js';
+import {
+  attrsGroupsDefaults,
+  elemsGroups,
+  referencesProps,
+} from './_collections.js';
 import { collectStylesheet, computeStyle } from '../lib/style.js';
 
 import { includesUrlReference, removeLeadingZero } from '../lib/svgo/tools.js';
@@ -44,6 +48,18 @@ export const applyTransforms = (root, params) => {
           Object.entries(node.attributes).some(
             ([name, value]) =>
               referencesProps.has(name) && includesUrlReference(value),
+          )
+        ) {
+          return;
+        }
+
+        // Baking the transform into d would leave animated path data untransformed.
+        if (
+          node.children.some(
+            (child) =>
+              child.type === 'element' &&
+              child.attributes.attributeName === 'd' &&
+              elemsGroups.animation.has(child.name),
           )
         ) {
           return;
