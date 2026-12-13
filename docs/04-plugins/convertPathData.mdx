@@ -27,7 +27,7 @@ svgo:
       description: If to convert curves to smooth curves where possible.
       default: true
     floatPrecision:
-      description: Number of decimal places to round to, using conventional rounding rules.
+      description: Number of decimal places to round to, using conventional rounding rules. Values above 15 are capped at 15, as higher precision is not practical due to floating point limits — scale your numbers up instead if you need more. In practice, more than 9 is usually overkill.
       default: 3
     transformPrecision:
       description: Number of decimal places to round to, using conventional rounding rules.
