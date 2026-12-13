@@ -32,7 +32,7 @@ export const fn = () => {
           if (node.name === 'svg' && parentNode.type !== 'root') {
             return;
           }
-          const numbers = node.attributes.viewBox.split(/[ ,]+/g);
+          const numbers = node.attributes.viewBox.trim().split(/[ ,\t\r\n]+/);
           if (
             numbers[0] === '0' &&
             numbers[1] === '0' &&
