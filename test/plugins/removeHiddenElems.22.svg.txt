@@ -1,0 +1,36 @@
+Preserve opacity="0" containers that contain referenced IDs, and remove unreferenced ones.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <g opacity="0">
+        <linearGradient id="used-grad">
+            <stop offset="0" stop-color="red"/>
+            <stop offset="1" stop-color="blue"/>
+        </linearGradient>
+    </g>
+    <g opacity="0">
+        <rect id="used-rect" width="50" height="50" fill="red"/>
+    </g>
+    <g opacity="0">
+        <rect id="unused-rect" width="50" height="50" fill="green"/>
+    </g>
+    <rect width="100" height="100" fill="url(#used-grad)"/>
+    <use href="#used-rect"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <g opacity="0">
+        <linearGradient id="used-grad">
+            <stop offset="0" stop-color="red"/>
+            <stop offset="1" stop-color="blue"/>
+        </linearGradient>
+    </g>
+    <g opacity="0">
+        <rect id="used-rect" width="50" height="50" fill="red"/>
+    </g>
+    <rect width="100" height="100" fill="url(#used-grad)"/>
+    <use href="#used-rect"/>
+</svg>

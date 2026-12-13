@@ -1,0 +1,38 @@
+Keep hidden elements with IDs when styles are present, but still remove hidden elements without IDs.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <style>
+        .box { fill: url(#used-grad); }
+    </style>
+    <g display="none">
+        <linearGradient id="used-grad">
+            <stop offset="0" stop-color="red"/>
+            <stop offset="1" stop-color="blue"/>
+        </linearGradient>
+    </g>
+    <g opacity="0" id="unused">
+        <rect width="20" height="20"/>
+    </g>
+    <rect display="none" width="20" height="20"/>
+    <rect class="box" width="100" height="100"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <style>
+        .box { fill: url(#used-grad); }
+    </style>
+    <g display="none">
+        <linearGradient id="used-grad">
+            <stop offset="0" stop-color="red"/>
+            <stop offset="1" stop-color="blue"/>
+        </linearGradient>
+    </g>
+    <g opacity="0" id="unused">
+        <rect width="20" height="20"/>
+    </g>
+    <rect class="box" width="100" height="100"/>
+</svg>

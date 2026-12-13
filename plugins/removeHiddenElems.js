@@ -115,6 +115,25 @@ export const fn = (root, params) => {
   }
 
   /**
+   * Elements hidden with display="none" or opacity="0" are not rendered
+   * directly, but their children are still rendered where referenced.
+   * Such elements can only be removed when all references are collected.
+   * @param {import('../lib/types.js').XastElement} node
+   * @returns boolean
+   */
+  function hasIdInSubtree(node) {
+    if (node.attributes.id != null) {
+      return true;
+    }
+    for (const child of node.children) {
+      if (child.type === 'element' && hasIdInSubtree(child)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
    * @param {import('../lib/types.js').XastChild} node
    * @param {import('../lib/types.js').XastParent} parentNode
    */
@@ -149,7 +168,7 @@ export const fn = (root, params) => {
           computedStyle.opacity.type === 'static' &&
           computedStyle.opacity.value === '0'
         ) {
-          if (node.name === 'path') {
+          if (node.name === 'path' || hasIdInSubtree(node)) {
             nonRenderedNodes.set(node, parentNode);
             return visitSkip;
           }
@@ -388,8 +407,12 @@ export const fn = (root, params) => {
           // markers with display: none still rendered
           node.name !== 'marker'
         ) {
-          removeElement(node, parentNode);
-          return;
+          if (hasIdInSubtree(node)) {
+            nonRenderedNodes.set(node, parentNode);
+          } else {
+            removeElement(node, parentNode);
+            return;
+          }
         }
 
         // Path with empty data

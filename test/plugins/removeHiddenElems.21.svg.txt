@@ -1,0 +1,20 @@
+Preserve referenced path with display="none", and remove unreferenced one.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path id="used-path" display="none" d="M0 60 H100"/>
+    <path id="unused-path" display="none" d="M0 20 H100"/>
+    <text>
+        <textPath href="#used-path">hello</textPath>
+    </text>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path id="used-path" display="none" d="M0 60 H100"/>
+    <text>
+        <textPath href="#used-path">hello</textPath>
+    </text>
+</svg>
