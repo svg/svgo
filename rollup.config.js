@@ -9,6 +9,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkgPath = path.join(__dirname, './package.json');
 const PKG = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
 
+/**
+ * Dependencies that only ship ES modules. They are bundled into the CommonJS
+ * build, so it can still be required on Node.js versions without require(esm).
+ */
+const ESM_ONLY_DEPENDENCIES = ['css-select', 'css-what'];
+
 /** @type {import('@rollup/plugin-terser').Options} */
 const terserOptions = {
   compress: {
@@ -45,12 +51,14 @@ export default [
       'fs/promises',
       'url',
       'path',
-      ...Object.keys(PKG.dependencies),
+      ...Object.keys(PKG.dependencies).filter(
+        (name) => !ESM_ONLY_DEPENDENCIES.includes(name),
+      ),
     ],
     onwarn(warning) {
       throw Error(warning.toString());
     },
-    plugins: [terser(terserOptions)],
+    plugins: [nodeResolve(), terser(terserOptions)],
   },
   {
     input: './lib/svgo.js',
