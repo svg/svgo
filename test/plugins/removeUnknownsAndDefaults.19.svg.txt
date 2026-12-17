@@ -1,0 +1,94 @@
+Keep attributes inside <use>-referenced subtrees when parent styles come from
+outside the shadow boundary (combinators, inherited attributes, sibling rules,
+nested <use> boundaries, or <symbol>), while still removing overrides that match
+shadow-local parent styles and tolerating malformed percent-escapes in href.
+
+See: https://github.com/svg/svgo/issues/2240
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <style>
+    .wrap g { fill: red }
+    .wrap #m { fill: red }
+    .prev + g { fill: red }
+    svg symbol { fill: red }
+  </style>
+  <g class="wrap">
+    <g id="i"><g><rect width="1" height="1" fill="red"/></g></g>
+    <g id="m" fill="green"><rect width="1" height="1" fill="red"/></g>
+  </g>
+  <g fill="red">
+    <g id="j"><rect width="1" height="1" fill="red"/></g>
+  </g>
+  <g id="k" fill="red"><rect width="1" height="1" fill="red"/></g>
+  <g id="outer" fill="red">
+    <g id="inner"><rect width="1" height="1" fill="red"/></g>
+  </g>
+  <symbol id="sym"><rect width="1" height="1" fill="red"/></symbol>
+  <g class="prev"/>
+  <g id="n"><rect width="1" height="1" fill="red"/></g>
+  <g fill="blue">
+    <use xlink:href="#i"/>
+    <use href="#j"/>
+    <use href="#k"/>
+    <use href="#outer"/>
+    <use href="#inner"/>
+    <use href="#sym"/>
+    <use href="#m"/>
+    <use href="#n"/>
+    <use href="#100%"/>
+  </g>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <style>
+        .wrap g { fill: red }
+    .wrap #m { fill: red }
+    .prev + g { fill: red }
+    svg symbol { fill: red }
+    </style>
+    <g class="wrap">
+        <g id="i">
+            <g>
+                <rect width="1" height="1" fill="red"/>
+            </g>
+        </g>
+        <g id="m" fill="green">
+            <rect width="1" height="1" fill="red"/>
+        </g>
+    </g>
+    <g fill="red">
+        <g id="j">
+            <rect width="1" height="1" fill="red"/>
+        </g>
+    </g>
+    <g id="k" fill="red">
+        <rect width="1" height="1"/>
+    </g>
+    <g id="outer" fill="red">
+        <g id="inner">
+            <rect width="1" height="1" fill="red"/>
+        </g>
+    </g>
+    <symbol id="sym">
+        <rect width="1" height="1" fill="red"/>
+    </symbol>
+    <g class="prev"/>
+    <g id="n">
+        <rect width="1" height="1" fill="red"/>
+    </g>
+    <g fill="blue">
+        <use xlink:href="#i"/>
+        <use href="#j"/>
+        <use href="#k"/>
+        <use href="#outer"/>
+        <use href="#inner"/>
+        <use href="#sym"/>
+        <use href="#m"/>
+        <use href="#n"/>
+        <use href="#100%"/>
+    </g>
+</svg>

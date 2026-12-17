@@ -6,7 +6,8 @@ import {
   presentationNonInheritableGroupAttrs,
 } from './_collections.js';
 import { detachNodeFromParent } from '../lib/xast.js';
-import { visitSkip } from '../lib/util/visit.js';
+import { visit, visitSkip } from '../lib/util/visit.js';
+import { findReferences } from '../lib/svgo/tools.js';
 import {
   collectStylesheet,
   computeStyle,
@@ -113,6 +114,72 @@ export const fn = (root, params) => {
     keepRoleAttr = false,
   } = params;
   const stylesheet = collectStylesheet(root);
+  /** @type {Set<string>} */
+  const useReferencedIds = new Set();
+  if (uselessOverrides) {
+    visit(root, {
+      element: {
+        enter: (node) => {
+          if (node.name === 'use') {
+            for (const [attrName, attrValue] of Object.entries(
+              node.attributes,
+            )) {
+              if (attrName === 'href' || attrName.endsWith(':href')) {
+                try {
+                  for (const id of findReferences(attrName, attrValue)) {
+                    useReferencedIds.add(id);
+                  }
+                } catch {
+                  if (attrValue.startsWith('#') && attrValue.length > 1) {
+                    useReferencedIds.add(attrValue.slice(1));
+                  }
+                }
+              }
+            }
+          }
+        },
+      },
+    });
+  }
+  /** @type {Map<import('../lib/types.js').XastElement, import('../lib/types.js').ComputedStyles[]>} */
+  const shadowParentStylesCache = new Map();
+  /**
+   * @param {import('../lib/types.js').XastElement} parentNode
+   * @returns {import('../lib/types.js').ComputedStyles[]}
+   */
+  const getShadowParentStyles = (parentNode) => {
+    let styles = shadowParentStylesCache.get(parentNode);
+    if (styles != null) {
+      return styles;
+    }
+    /** @type {import('../lib/types.js').XastElement[]} */
+    const boundaries = [];
+    /** @type {import('../lib/types.js').XastParent | undefined} */
+    let ancestor = parentNode;
+    while (ancestor != null && ancestor.type === 'element') {
+      if (
+        ancestor.attributes.id != null &&
+        useReferencedIds.has(ancestor.attributes.id)
+      ) {
+        boundaries.push(ancestor);
+      }
+      ancestor = stylesheet.parents.get(ancestor);
+    }
+    styles = [];
+    for (const boundary of boundaries) {
+      const originalParent = stylesheet.parents.get(boundary);
+      stylesheet.parents.delete(boundary);
+      try {
+        styles.push(computeStyle(stylesheet, parentNode));
+      } finally {
+        if (originalParent !== undefined) {
+          stylesheet.parents.set(boundary, originalParent);
+        }
+      }
+    }
+    shadowParentStylesCache.set(parentNode, styles);
+    return styles;
+  };
 
   return {
     instruction: {
@@ -214,7 +281,19 @@ export const fn = (root, params) => {
               style.type === 'static' &&
               style.value === value
             ) {
-              delete node.attributes[name];
+              const shadowParentStyles =
+                parentNode.type === 'element' && useReferencedIds.size > 0
+                  ? getShadowParentStyles(parentNode)
+                  : null;
+              if (
+                shadowParentStyles == null ||
+                shadowParentStyles.every((shadowStyle) => {
+                  const s = shadowStyle[name];
+                  return s != null && s.type === 'static' && s.value === value;
+                })
+              ) {
+                delete node.attributes[name];
+              }
             }
           }
         }
