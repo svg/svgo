@@ -1,0 +1,34 @@
+Do not remove child attributes that match parent styles inherited or matched
+through combinators across a <use> shadow tree boundary.
+
+See: https://github.com/svg/svgo/issues/2240
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+  <style>.wrap g { fill: red }</style>
+  <g class="wrap">
+    <g id="i"><rect width="1" height="1" fill="red"/></g>
+    <g id="j"><rect width="1" height="1" fill="red"/></g>
+  </g>
+  <g fill="blue"><use href="#i"/></g>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <style>
+        .wrap g { fill: red }
+    </style>
+    <g class="wrap">
+        <g id="i">
+            <rect width="1" height="1" fill="red"/>
+        </g>
+        <g id="j">
+            <rect width="1" height="1"/>
+        </g>
+    </g>
+    <g fill="blue">
+        <use href="#i"/>
+    </g>
+</svg>
