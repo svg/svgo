@@ -1,0 +1,64 @@
+Preserve groups when non-inheritable presentation attributes like opacity or mask are also set on the single child.
+See issue #2333 for context.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+    <mask id="a">
+        <rect width="10" height="10" fill="gray"/>
+    </mask>
+    <g opacity=".5">
+        <path opacity=".5" d="M0 0h10v10H0z"/>
+    </g>
+    <g opacity=".5">
+        <path opacity="inherit" d="M0 0h10v10H0z"/>
+    </g>
+    <g opacity=".5">
+        <g opacity=".5">
+            <path d="M0 0h10v10H0z"/>
+        </g>
+    </g>
+    <g opacity=".5">
+        <path d="M0 0h10v10H0z"/>
+    </g>
+    <g style="opacity:.5">
+        <path style="opacity:.5" d="M0 0h10v10H0z"/>
+    </g>
+    <g opacity=".5">
+        <path style="opacity:.5" d="M0 0h10v10H0z"/>
+    </g>
+    <g mask="url(#a)">
+        <g mask="url(#a)">
+            <path d="M0 0h10v10H0z"/>
+        </g>
+    </g>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+    <mask id="a">
+        <rect width="10" height="10" fill="gray"/>
+    </mask>
+    <g opacity=".5">
+        <path opacity=".5" d="M0 0h10v10H0z"/>
+    </g>
+    <g opacity=".5">
+        <path opacity="inherit" d="M0 0h10v10H0z"/>
+    </g>
+    <g opacity=".5">
+        <path d="M0 0h10v10H0z" opacity=".5"/>
+    </g>
+    <path d="M0 0h10v10H0z" opacity=".5"/>
+    <g style="opacity:.5">
+        <path style="opacity:.5" d="M0 0h10v10H0z"/>
+    </g>
+    <g opacity=".5">
+        <path style="opacity:.5" d="M0 0h10v10H0z"/>
+    </g>
+    <g mask="url(#a)">
+        <g mask="url(#a)">
+            <path d="M0 0h10v10H0z"/>
+        </g>
+    </g>
+</svg>

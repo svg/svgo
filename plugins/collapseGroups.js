@@ -1,5 +1,9 @@
 import { collectStylesheet, computeStyle } from '../lib/style.js';
-import { elemsGroups, inheritableAttrs } from './_collections.js';
+import {
+  elemsGroups,
+  inheritableAttrs,
+  presentationNonInheritableGroupAttrs,
+} from './_collections.js';
 
 export const name = 'collapseGroups';
 export const description = 'collapses useless groups';
@@ -69,9 +73,10 @@ export const fn = (root) => {
           node.children.length === 1
         ) {
           const firstChild = node.children[0];
-          const nodeHasFilter = !!(
-            node.attributes.filter || computeStyle(stylesheet, node).filter
-          );
+          const nodeStyle = node.attributes.filter
+            ? null
+            : computeStyle(stylesheet, node);
+          const nodeHasFilter = !!(node.attributes.filter || nodeStyle?.filter);
           // TODO untangle this mess
           if (
             firstChild.type === 'element' &&
@@ -85,6 +90,19 @@ export const fn = (root) => {
                 node.attributes.transform == null &&
                 firstChild.attributes.transform == null))
           ) {
+            /** @type {import('../lib/types.js').ComputedStyles | null} */
+            let childStyle = null;
+            for (const prop of presentationNonInheritableGroupAttrs) {
+              if (prop !== 'transform' && nodeStyle?.[prop] != null) {
+                if (childStyle == null) {
+                  childStyle = computeStyle(stylesheet, firstChild);
+                }
+                if (childStyle[prop] != null) {
+                  return;
+                }
+              }
+            }
+
             const newChildElemAttrs = { ...firstChild.attributes };
 
             for (const [name, value] of Object.entries(node.attributes)) {
