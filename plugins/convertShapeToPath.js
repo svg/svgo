@@ -93,6 +93,11 @@ export const fn = (root, params) => {
           const coords = (node.attributes.points.match(regNumber) || []).map(
             Number,
           );
+          // an odd trailing coordinate is an error that renderers ignore
+          // https://www.w3.org/TR/SVG2/shapes.html#DataTypePoints
+          if (coords.length % 2 === 1) {
+            coords.pop();
+          }
           if (coords.length < 4) {
             detachNodeFromParent(node, parentNode);
             return;

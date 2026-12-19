@@ -1,0 +1,17 @@
+Drop an odd trailing coordinate in points, like renderers do, instead of
+writing it into the path data where it breaks the path and drops the
+closing command of a polygon.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <polyline stroke="#000" points="10,10 20,20 30"/>
+    <polygon stroke="#000" points="10,10 20,20 10,20 30"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path stroke="#000" d="M10 10 20 20"/>
+    <path stroke="#000" d="M10 10 20 20 10 20z"/>
+</svg>
