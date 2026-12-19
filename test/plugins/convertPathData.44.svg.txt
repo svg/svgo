@@ -1,0 +1,27 @@
+Should apply transforms to paths with a style attribute, unless the style
+references another element or declares a stroke property that the plugin
+would otherwise write as an attribute.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <linearGradient id="a">
+        <stop offset="0" stop-color="#fff"/>
+    </linearGradient>
+    <path d="M10 10h20v20h-20z" style="fill:#00a8ff" transform="rotate(90 50 50)"/>
+    <path d="M10 10h20v20h-20z" style="stroke:red" transform="scale(2)"/>
+    <path d="M10 10h20v20h-20z" style="fill:url(#a)" transform="rotate(90 50 50)"/>
+    <path d="M10 10h20v20h-20z" stroke="red" style="stroke-width:2" transform="scale(2)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <linearGradient id="a">
+        <stop offset="0" stop-color="#fff"/>
+    </linearGradient>
+    <path d="M90 10v20H70V10z" style="fill:#00a8ff"/>
+    <path d="M20 20h40v40H20z" style="stroke:red" stroke-width="2"/>
+    <path d="M10 10h20v20H10z" style="fill:url(#a)" transform="rotate(90 50 50)"/>
+    <path d="M10 10h20v20H10z" stroke="red" style="stroke-width:2" transform="scale(2)"/>
+</svg>

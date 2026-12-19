@@ -588,13 +588,20 @@ export const transformArc = (cursor, arc, transform) => {
     const rowsSum = m[0] * m[2] + m[1] * m[3];
     const term1 = m[0] * sub + m[2] * rowsSum;
     const term2 = m[1] * sub + m[3] * rowsSum;
+    const termsHypot = Math.hypot(term1, term2);
     arc[0] = Math.sqrt(majorAxisSqr);
     arc[1] = Math.sqrt(minorAxisSqr);
+    // when the ellipse is a circle up to rounding errors, both terms are 0
+    // and any rotation is correct
     arc[2] =
-      (((major ? term2 < 0 : term1 > 0) ? -1 : 1) *
-        Math.acos((major ? term1 : term2) / Math.hypot(term1, term2)) *
-        180) /
-      Math.PI;
+      termsHypot === 0
+        ? 0
+        : (((major ? term2 < 0 : term1 > 0) ? -1 : 1) *
+            Math.acos(
+              Math.max(-1, Math.min(1, (major ? term1 : term2) / termsHypot)),
+            ) *
+            180) /
+          Math.PI;
   }
 
   if (transform[0] < 0 !== transform[3] < 0) {
