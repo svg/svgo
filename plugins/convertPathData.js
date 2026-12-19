@@ -105,7 +105,8 @@ export const fn = (root, params) => {
     lineShorthands,
     convertToZ,
     curveSmoothShorthands,
-    floatPrecision,
+    floatPrecision:
+      floatPrecision === false ? false : Math.min(floatPrecision, 15),
     transformPrecision,
     smartArcRounding,
     removeUseless,
@@ -135,7 +136,11 @@ export const fn = (root, params) => {
       enter: (node) => {
         if (pathElems.has(node.name) && node.attributes.d != null) {
           const computedStyle = computeStyle(stylesheet, node);
-          precision = floatPrecision;
+          // Cap at 15: beyond that the rounding grid is finer than
+          // doubles can represent, so float noise survives rounding
+          // and inflates the output (see #2199).
+          precision =
+            floatPrecision === false ? false : Math.min(floatPrecision, 15);
           error =
             precision !== false
               ? +Math.pow(0.1, precision).toFixed(precision)

@@ -1,0 +1,22 @@
+floatPrecision above 15 is capped at 15. Relative conversion leaves float
+noise (e.g. -1.265 - 2.13 is -3.3949999999999996, not -3.395) which would
+survive rounding when the precision grid is finer than doubles can represent,
+expanding numbers into long floating-point forms and inflating the output.
+
+https://github.com/svg/svgo/issues/2199
+
+===
+
+<svg>
+    <path d="M13.017 2.13-4.61-1.265"/>
+</svg>
+
+@@@
+
+<svg>
+    <path d="m13.017 2.13-17.627-3.395"/>
+</svg>
+
+@@@
+
+{ "floatPrecision": 16 }
