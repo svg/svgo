@@ -1,0 +1,22 @@
+Fractional and percentage rgb() channels must round to the nearest integer,
+the same way browsers resolve them, rather than being truncated.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path fill="rgb(50%, 0, 0)"/>
+    <path fill="rgb(127.5, 0, 0)"/>
+    <path fill="rgb(0.6, 0, 0)"/>
+    <path fill="rgb(10.9, 20.5, 254.6)"/>
+    <path fill="rgb(127.4, 0, 0)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path fill="maroon"/>
+    <path fill="maroon"/>
+    <path fill="#010000"/>
+    <path fill="#0b15ff"/>
+    <path fill="#7f0000"/>
+</svg>
