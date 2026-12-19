@@ -65,7 +65,7 @@ const convertRgbToHex = ([r, g, b]) => {
  *
  * Convert rgb() to long hex:
  * rgb(255, 0, 255) ➡ #ff00ff
- * rgb(50%, 100, 100%) ➡ #7f64ff
+ * rgb(50%, 100, 100%) ➡ #8064ff
  *
  * Convert long hex to short hex:
  * #aabbcc ➡ #abc
@@ -128,11 +128,13 @@ export const fn = (_root, params) => {
               const match = val.match(regRGB);
               if (match != null) {
                 const numbers = match.slice(1, 4).map((m) => {
+                  // round to the nearest integer like browsers do, rather than
+                  // truncating fractional values in convertRgbToHex
                   let n;
                   if (m.indexOf('%') > -1) {
-                    n = Math.round(parseFloat(m) * 2.55);
+                    n = Math.round((parseFloat(m) * 255) / 100);
                   } else {
-                    n = Number(m);
+                    n = Math.round(Number(m));
                   }
                   return Math.max(0, Math.min(n, 255));
                 });
