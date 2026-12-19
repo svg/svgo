@@ -8,7 +8,7 @@ import { detachNodeFromParent } from '../lib/xast.js';
 export const name = 'removeDesc';
 export const description = 'removes <desc>';
 
-const standardDescs = /^(Created with|Created using)/;
+const standardDescs = /^Created (?:with|using)\b/;
 
 /**
  * Removes <desc>.
