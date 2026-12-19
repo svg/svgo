@@ -5,11 +5,45 @@ import {
   transformsMultiply,
 } from './_transforms.js';
 import { attrsGroupsDefaults, referencesProps } from './_collections.js';
-import { collectStylesheet, computeStyle } from '../lib/style.js';
+import {
+  collectStylesheet,
+  computeStyle,
+  parseStyleDeclarations,
+} from '../lib/style.js';
 
 import { includesUrlReference, removeLeadingZero } from '../lib/svgo/tools.js';
 
 const regNumericValues = /[-+]?(\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g;
+
+/**
+ * Properties this plugin reads or writes as attributes. If the style
+ * attribute declares one of them, it would override what we write.
+ */
+const unsupportedStyleProps = new Set([
+  'stroke-width',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'vector-effect',
+]);
+
+/**
+ * @param {string} style
+ * @returns {boolean}
+ *   If the style attribute declares something that the transform can't be
+ *   applied with, such as a reference to a gradient or clip path.
+ */
+const hasUnsupportedStyle = (style) => {
+  let declarations;
+  try {
+    declarations = parseStyleDeclarations(style);
+  } catch {
+    return true;
+  }
+  return declarations.some(
+    ({ name, value }) =>
+      unsupportedStyleProps.has(name) || includesUrlReference(value),
+  );
+};
 
 /**
  * Apply transformation(s) to the Path data.
@@ -38,9 +72,8 @@ export const applyTransforms = (root, params) => {
         if (
           node.attributes.transform == null ||
           node.attributes.transform === '' ||
-          // styles are not considered when applying transform
-          // can be fixed properly with new style engine
-          node.attributes.style != null ||
+          (node.attributes.style != null &&
+            hasUnsupportedStyle(node.attributes.style)) ||
           Object.entries(node.attributes).some(
             ([name, value]) =>
               referencesProps.has(name) && includesUrlReference(value),

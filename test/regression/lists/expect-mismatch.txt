@@ -55,17 +55,14 @@ oxygen-icons-5.116.0/scalable/apps/accessories-text-editor.svg
 oxygen-icons-5.116.0/scalable/apps/basket.svg
 oxygen-icons-5.116.0/scalable/apps/graphics-viewer-document.svg
 oxygen-icons-5.116.0/scalable/apps/hardware.svg
-oxygen-icons-5.116.0/scalable/apps/hidef/kmail2.svg
 oxygen-icons-5.116.0/scalable/apps/hidef/preferences-desktop-locale.svg
 oxygen-icons-5.116.0/scalable/apps/hwinfo.svg
 oxygen-icons-5.116.0/scalable/apps/kde-gtk-config.svg
 oxygen-icons-5.116.0/scalable/apps/kjournal.svg
-oxygen-icons-5.116.0/scalable/apps/kmail2.svg
 oxygen-icons-5.116.0/scalable/apps/kmymoney.svg
 oxygen-icons-5.116.0/scalable/apps/kplato.svg
 oxygen-icons-5.116.0/scalable/apps/ksudoku.svg
 oxygen-icons-5.116.0/scalable/apps/okteta.svg
-oxygen-icons-5.116.0/scalable/apps/picmi.svg
 oxygen-icons-5.116.0/scalable/apps/preferences-desktop-user-password.svg
 oxygen-icons-5.116.0/scalable/apps/preferences-system-time.svg
 oxygen-icons-5.116.0/scalable/apps/scribus.svg
