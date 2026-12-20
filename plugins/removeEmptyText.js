@@ -34,7 +34,7 @@ export const fn = (root, params) => {
   const { text = true, tspan = true, tref = true } = params;
   return {
     element: {
-      enter: (node, parentNode) => {
+      exit: (node, parentNode) => {
         // Remove empty text element
         if (text && node.name === 'text' && node.children.length === 0) {
           detachNodeFromParent(node, parentNode);
