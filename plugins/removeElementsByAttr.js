@@ -63,7 +63,7 @@ export const fn = (root, params) => {
         }
         // remove element if it's `class` contains any of the configured `class` params
         if (node.attributes.class && classes.length !== 0) {
-          const classList = node.attributes.class.split(' ');
+          const classList = node.attributes.class.split(/[ \t\n\r\f]+/);
           for (const item of classes) {
             if (classList.includes(item)) {
               detachNodeFromParent(node, parentNode);
