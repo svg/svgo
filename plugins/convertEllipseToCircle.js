@@ -23,8 +23,13 @@ export const fn = () => {
             rx === 'auto' ||
             ry === 'auto' // SVG2
           ) {
-            node.name = 'circle';
             const radius = rx === 'auto' ? ry : rx;
+            // Ellipse percentages use viewport width or height, but a circle
+            // percentage uses the viewport's normalized diagonal.
+            if (radius.includes('%')) {
+              return;
+            }
+            node.name = 'circle';
             delete node.attributes.rx;
             delete node.attributes.ry;
             node.attributes.r = radius;
