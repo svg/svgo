@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">
+    <ellipse cx="50" cy="25" rx="15%" ry="15%"/>
+    <ellipse cx="150" cy="25" rx="auto" ry="15%"/>
+    <ellipse cx="50" cy="75" rx="15%" ry="auto"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">
+    <ellipse cx="50" cy="25" rx="15%" ry="15%"/>
+    <ellipse cx="150" cy="25" rx="auto" ry="15%"/>
+    <ellipse cx="50" cy="75" rx="15%" ry="auto"/>
+</svg>
