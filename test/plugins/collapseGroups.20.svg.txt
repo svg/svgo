@@ -1,0 +1,61 @@
+Don't move a group's transform to a nested <svg>, but still move other attributes.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+    <style>
+        .a{transform:scale(.5)}
+    </style>
+    <g transform="translate(100 100)">
+        <svg width="100" height="100">
+            <path d="M0 0h100v100H0z"/>
+        </svg>
+    </g>
+    <g style="transform:scale(.5)">
+        <svg width="100" height="100">
+            <path d="M0 0h100v100H0z"/>
+        </svg>
+    </g>
+    <g class="a">
+        <svg width="100" height="100">
+            <path d="M0 0h100v100H0z"/>
+        </svg>
+    </g>
+    <g transform="scale(2)">
+        <g fill="red">
+            <svg width="10" height="10">
+                <path d="M0 0h10v10H0z"/>
+            </svg>
+        </g>
+        <path d="M20 20h10v10H20z"/>
+    </g>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+    <style>
+        .a{transform:scale(.5)}
+    </style>
+    <g transform="translate(100 100)">
+        <svg width="100" height="100">
+            <path d="M0 0h100v100H0z"/>
+        </svg>
+    </g>
+    <g style="transform:scale(.5)">
+        <svg width="100" height="100">
+            <path d="M0 0h100v100H0z"/>
+        </svg>
+    </g>
+    <g class="a">
+        <svg width="100" height="100">
+            <path d="M0 0h100v100H0z"/>
+        </svg>
+    </g>
+    <g transform="scale(2)">
+        <svg width="10" height="10" fill="red">
+            <path d="M0 0h10v10H0z"/>
+        </svg>
+        <path d="M20 20h10v10H20z"/>
+    </g>
+</svg>

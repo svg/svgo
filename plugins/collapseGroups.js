@@ -72,11 +72,17 @@ export const fn = (root) => {
           const nodeHasFilter = !!(
             node.attributes.filter || computeStyle(stylesheet, node).filter
           );
+          // some renderers ignore transforms on nested <svg> elements
+          const hasUnsafeTransform =
+            firstChild.type === 'element' &&
+            firstChild.name === 'svg' &&
+            computeStyle(stylesheet, node).transform?.inherited === false;
           // TODO untangle this mess
           if (
             firstChild.type === 'element' &&
             firstChild.attributes.id == null &&
             !nodeHasFilter &&
+            !hasUnsafeTransform &&
             (node.attributes.class == null ||
               firstChild.attributes.class == null) &&
             ((node.attributes['clip-path'] == null &&
