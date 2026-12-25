@@ -45,17 +45,20 @@ export const fn = (_root, params) => {
     element: {
       enter: (node) => {
         if (node.attributes.viewBox != null) {
-          const numbers = node.attributes.viewBox
-            .trim()
-            .split(/(?:\s,?|,)\s*/g);
-          node.attributes.viewBox = numbers
-            .map((value) => {
-              const num = Number(value);
-              return Number.isNaN(num)
-                ? value
-                : Number(num.toFixed(floatPrecision));
-            })
-            .join(' ');
+          const trimmed = node.attributes.viewBox.trim();
+          if (trimmed === '') {
+            node.attributes.viewBox = '';
+          } else {
+            const numbers = trimmed.split(/\s+,?\s*|,\s*/g);
+            node.attributes.viewBox = numbers
+              .map((value) => {
+                const num = Number(value);
+                return Number.isNaN(num)
+                  ? value
+                  : Number(num.toFixed(floatPrecision));
+              })
+              .join(' ');
+          }
         }
 
         for (const [name, value] of Object.entries(node.attributes)) {
