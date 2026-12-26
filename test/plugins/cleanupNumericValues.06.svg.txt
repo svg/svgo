@@ -1,0 +1,16 @@
+Only convert the width and height of the root <svg> to pixels if both of
+them can be converted, so that they keep the same unit and aspect ratio.
+
+See: https://github.com/svg/svgo/issues/1080
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" width="170.43858mm" height="86.81mm" viewBox="0 0 17043.858 8681">
+    <rect width="170.43858mm" height="86.81mm"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="170.439mm" height="86.81mm" viewBox="0 0 17043.858 8681">
+    <rect width="644.177" height="86.81mm"/>
+</svg>
