@@ -131,6 +131,48 @@ describe('coa', function () {
     expect(optimizedWeight).toBeLessThanOrEqual(initWeight);
   });
 
+  it('should read exclude patterns from the config file', async () => {
+    const configPath = path.resolve(tempFolder, 'svgo.config.mjs');
+    await fs.promises.writeFile(
+      configPath,
+      `export default { exclude: ['^test\\\\.1\\\\.svg$'] };`,
+    );
+    const outputFolder = path.join(tempFolder, 'out');
+    await runProgram([
+      '--folder',
+      svgFolderPath,
+      '--output',
+      outputFolder,
+      '--config',
+      configPath,
+      '--quiet',
+    ]);
+    expect(fs.readdirSync(outputFolder).sort()).toEqual(['test.svg']);
+  });
+
+  it('should combine exclude patterns from the config file and the CLI', async () => {
+    const configPath = path.resolve(tempFolder, 'svgo.config.mjs');
+    await fs.promises.writeFile(
+      configPath,
+      `export default { exclude: [/^test\\.1\\.svg$/] };`,
+    );
+    // the config file excludes test.1.svg and the CLI excludes test.svg
+    await expect(
+      runProgram([
+        '--folder',
+        svgFolderPathRecursively,
+        '--output',
+        tempFolder,
+        '--config',
+        configPath,
+        '--exclude',
+        '^test\\.svg$',
+        '--recursive',
+        '--quiet',
+      ]),
+    ).rejects.toThrow(/No SVG files have been found/);
+  });
+
   it('should throw error when stated in input folder does not exist', async () => {
     await expect(
       runProgram(['--input', svgFolderPath + 'temp', '--output', tempFolder]),
