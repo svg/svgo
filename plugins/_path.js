@@ -221,10 +221,40 @@ function set(dest, source) {
  * @returns {boolean}
  */
 export const intersects = function (path1, path2) {
-  // Collect points of every subpath.
-  const points1 = gatherPoints(convertRelativeToAbsolute(path1));
-  const points2 = gatherPoints(convertRelativeToAbsolute(path2));
+  return pointsIntersect(pathPoints(path1), pathPoints(path2));
+};
 
+/**
+ * Collects the points of every subpath.
+ *
+ * @param {ReadonlyArray<import('../lib/types.js').PathDataItem>} path
+ * @returns {Points}
+ */
+export const pathPoints = (path) =>
+  gatherPoints(convertRelativeToAbsolute(path));
+
+/**
+ * Adds the points of a path that was appended to another one.
+ *
+ * @param {Points} points
+ * @param {Points} added
+ */
+export const appendPoints = (points, added) => {
+  for (const subpath of added.list) {
+    points.list.push(subpath);
+  }
+  points.minX = Math.min(points.minX, added.minX);
+  points.minY = Math.min(points.minY, added.minY);
+  points.maxX = Math.max(points.maxX, added.maxX);
+  points.maxY = Math.max(points.maxY, added.maxY);
+};
+
+/**
+ * @param {Points} points1
+ * @param {Points} points2
+ * @returns {boolean}
+ */
+export const pointsIntersect = function (points1, points2) {
   // Axis-aligned bounding box check.
   if (
     points1.maxX <= points2.minX ||
@@ -618,44 +648,43 @@ function gatherPoints(pathData) {
  * @returns {Point}
  */
 function convexHull(points) {
-  points.list.sort(function (a, b) {
+  const list = points.list.slice();
+  list.sort(function (a, b) {
     return a[0] == b[0] ? a[1] - b[1] : a[0] - b[0];
   });
 
   const lower = [];
   let minY = 0;
   let bottom = 0;
-  for (let i = 0; i < points.list.length; i++) {
+  for (let i = 0; i < list.length; i++) {
     while (
       lower.length >= 2 &&
-      cross(lower[lower.length - 2], lower[lower.length - 1], points.list[i]) <=
-        0
+      cross(lower[lower.length - 2], lower[lower.length - 1], list[i]) <= 0
     ) {
       lower.pop();
     }
-    if (points.list[i][1] < points.list[minY][1]) {
+    if (list[i][1] < list[minY][1]) {
       minY = i;
       bottom = lower.length;
     }
-    lower.push(points.list[i]);
+    lower.push(list[i]);
   }
 
   const upper = [];
-  let maxY = points.list.length - 1;
+  let maxY = list.length - 1;
   let top = 0;
-  for (let i = points.list.length; i--;) {
+  for (let i = list.length; i--;) {
     while (
       upper.length >= 2 &&
-      cross(upper[upper.length - 2], upper[upper.length - 1], points.list[i]) <=
-        0
+      cross(upper[upper.length - 2], upper[upper.length - 1], list[i]) <= 0
     ) {
       upper.pop();
     }
-    if (points.list[i][1] > points.list[maxY][1]) {
+    if (list[i][1] > list[maxY][1]) {
       maxY = i;
       top = upper.length;
     }
-    upper.push(points.list[i]);
+    upper.push(list[i]);
   }
 
   // last points are equal to starting points of the other part
