@@ -659,6 +659,11 @@ function filters(path, params, { isSafeToUseZ, isSafeToRemove, hasMarkerMid }) {
         }
       }
 
+      // Rotating the axes of a circle does not change the arc.
+      if (command === 'a' && data[0] === data[1]) {
+        data[2] = 0;
+      }
+
       // convert straight curves into lines segments
       if (params.straightCurves) {
         if (
