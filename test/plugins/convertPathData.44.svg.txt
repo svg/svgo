@@ -1,0 +1,17 @@
+Remove the x-axis rotation from circular arcs only.
+
+===
+
+<svg>
+    <path d="M0 0A10 10 135 0 1 10 10"/>
+    <path d="M0 0a10 10-45 1 0 10 10"/>
+    <path d="M0 0a10 15 135 0 1 10 10"/>
+</svg>
+
+@@@
+
+<svg>
+    <path d="M0 0a10 10 0 0 1 10 10"/>
+    <path d="M0 0a10 10 0 1 0 10 10"/>
+    <path d="M0 0a10 15 135 0 1 10 10"/>
+</svg>
