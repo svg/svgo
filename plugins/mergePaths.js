@@ -1,5 +1,11 @@
 import { collectStylesheet, computeStyle } from '../lib/style.js';
-import { intersects, js2path, path2js } from './_path.js';
+import {
+  appendPoints,
+  js2path,
+  path2js,
+  pathPoints,
+  pointsIntersect,
+} from './_path.js';
 import { includesUrlReference } from '../lib/svgo/tools.js';
 
 /**
@@ -54,6 +60,8 @@ export const fn = (root, params) => {
         const elementsToRemove = new Set();
         let prevChild = node.children[0];
         let prevPathData = null;
+        /** @type {?ReturnType<typeof pathPoints>} */
+        let prevPoints = null;
 
         /**
          * @param {import('../lib/types.js').XastElement} child
@@ -143,7 +151,13 @@ export const fn = (root, params) => {
           const currentPathData = path2js(child);
           prevPathData = prevPathData ?? path2js(prevChild);
 
-          if (force || !intersects(prevPathData, currentPathData)) {
+          if (!hasPrevPath) {
+            prevPoints = null;
+          }
+          const currentPoints = pathPoints(currentPathData);
+          prevPoints = prevPoints ?? pathPoints(prevPathData);
+
+          if (force || !pointsIntersect(prevPoints, currentPoints)) {
             // a moveto followed by an absolute moveto draws nothing
             const last = prevPathData[prevPathData.length - 1];
             if (
@@ -151,8 +165,12 @@ export const fn = (root, params) => {
               currentPathData[0]?.command === 'M'
             ) {
               prevPathData.pop();
+              prevPoints = null;
             }
             prevPathData.push(...currentPathData);
+            if (prevPoints) {
+              appendPoints(prevPoints, currentPoints);
+            }
             elementsToRemove.add(child);
             continue;
           }

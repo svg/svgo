@@ -1,0 +1,16 @@
+Should still compare the first path as it was drawn after other paths were merged into it.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 7L3 1L4 16z"/>
+    <path d="M16 7L18 7L2 7z"/>
+    <path d="M7 0L1 0L7 4z"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 7 3 1 4 16zM16 7 18 7 2 7z"/>
+    <path d="M7 0L1 0L7 4z"/>
+</svg>
