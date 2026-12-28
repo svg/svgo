@@ -1,0 +1,19 @@
+Preserve SVG 2 link attributes on the <a> element.
+
+See: https://github.com/svg/svgo/issues/2373
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <a xlink:href="/x" download="x.txt" hreflang="en" ping="/ping" referrerpolicy="no-referrer" rel="noreferrer" type="text/plain" unknown="remove">
+        <text>Download</text>
+    </a>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <a xlink:href="/x" download="x.txt" hreflang="en" ping="/ping" referrerpolicy="no-referrer" rel="noreferrer" type="text/plain">
+        <text>Download</text>
+    </a>
+</svg>
