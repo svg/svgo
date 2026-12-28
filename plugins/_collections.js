@@ -427,10 +427,16 @@ export const elems = {
     ]),
     attrs: new Set([
       'class',
+      'download',
       'externalResourcesRequired',
+      'hreflang',
+      'ping',
+      'referrerpolicy',
+      'rel',
       'style',
       'target',
       'transform',
+      'type',
     ]),
     defaults: {
       target: '_self',
