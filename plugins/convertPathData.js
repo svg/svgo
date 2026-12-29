@@ -1144,9 +1144,18 @@ function isCurveStraightLine(data) {
     return false;
   } // curve that ends at start point isn't the case
 
+  const length = Math.hypot(a, b);
+
   // Distance from point (x0, y0) to the line is sqrt((c − a·x0 − b·y0)² / (a² + b²))
   while ((i -= 2) >= 0) {
     if (Math.sqrt(Math.pow(a * data[i] + b * data[i + 1], 2) * d) > error) {
+      return false;
+    }
+
+    // A control point before the start or after the end makes the curve go
+    // past that end, so a line segment would not cover it.
+    const along = (b * data[i] - a * data[i + 1]) / length;
+    if (along < -error || along > length + error) {
       return false;
     }
   }
