@@ -1,0 +1,20 @@
+Should keep a curve whose control points are on the line but outside the
+segment, because the curve goes past the end of the segment.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 50c100 0 100 0 20 0"/>
+    <path d="M50 50C0 50 0 50 70 50"/>
+    <path d="M50 50Q0 50 70 50"/>
+    <path d="M0 50C10 50 20 50 30 50"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 50c100 0 100 0 20 0"/>
+    <path d="M50 50c-50 0-50 0 20 0"/>
+    <path d="M50 50q-50 0 20 0"/>
+    <path d="M0 50h30"/>
+</svg>
