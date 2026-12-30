@@ -1,0 +1,18 @@
+Flip arc sweep flag using the transform matrix determinant (a*d - b*c < 0)
+rather than comparing the signs of diagonal entries alone.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0 A10 10 0 0 1 10 10" transform="rotate(90) scale(-1 1)"/>
+    <path d="M0 0 A10 10 0 0 1 10 10" transform="scale(-1 1) rotate(90)"/>
+    <path d="M0 0 A10 10 0 0 1 10 10" transform="rotate(120) skewX(60)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0a10 10 0 0 0-10-10"/>
+    <path d="M0 0a10 10 0 0 0 10 10"/>
+    <path d="M0 0a4.569 21.889 54.553 0 1-22.32 18.66"/>
+</svg>
