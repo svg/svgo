@@ -1,0 +1,25 @@
+The pattern viewBox establishes the coordinate system for its contents.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20">
+    <defs>
+        <pattern id="stripes" patternUnits="userSpaceOnUse" patternContentUnits="objectBoundingBox" width="10" height="10" viewBox="0 0 10 10">
+            <rect width="5" height="10" fill="red"/>
+        </pattern>
+    </defs>
+    <rect width="100" height="20" fill="white"/>
+    <rect width="100" height="20" fill="url(#stripes)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20">
+    <defs>
+        <pattern id="stripes" patternUnits="userSpaceOnUse" patternContentUnits="objectBoundingBox" width="10" height="10" viewBox="0 0 10 10">
+            <rect width="5" height="10" fill="red"/>
+        </pattern>
+    </defs>
+    <rect width="100" height="20" fill="white"/>
+    <rect width="100" height="20" fill="url(#stripes)"/>
+</svg>

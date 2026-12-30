@@ -1,0 +1,25 @@
+The default patternUnits make the pattern viewport depend on the painted object.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20">
+    <defs>
+        <pattern id="stripes" width="0.1" height="1" viewBox="0 0 0.1 1" preserveAspectRatio="none">
+            <rect width="0.05" height="1" fill="red"/>
+        </pattern>
+    </defs>
+    <rect width="100" height="20" fill="white"/>
+    <rect width="100" height="20" fill="url(#stripes)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20">
+    <defs>
+        <pattern id="stripes" width="0.1" height="1" viewBox="0 0 0.1 1" preserveAspectRatio="none">
+            <rect width="0.05" height="1" fill="red"/>
+        </pattern>
+    </defs>
+    <rect width="100" height="20" fill="white"/>
+    <rect width="100" height="20" fill="url(#stripes)"/>
+</svg>
