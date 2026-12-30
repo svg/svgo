@@ -1,0 +1,19 @@
+Do not drop rotation center in shortRotate when rotate already has (cx, cy).
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="10" height="10" transform="translate(10 20) rotate(45 5 5) translate(-10 -20)"/>
+    <rect width="10" height="10" transform="translate(10 20) rotate(45) translate(-10 -20)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="10" height="10" transform="translate(10 20)rotate(45 5 5)translate(-10 -20)"/>
+    <rect width="10" height="10" transform="rotate(45 10 20)"/>
+</svg>
+
+@@@
+
+{"collapseIntoOne":false}
