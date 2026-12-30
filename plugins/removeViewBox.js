@@ -1,7 +1,8 @@
 export const name = 'removeViewBox';
 export const description = 'removes viewBox attribute when possible';
 
-const viewBoxElems = new Set(['pattern', 'svg', 'symbol']);
+// A pattern's viewBox defines the coordinate system for its tile contents.
+const viewBoxElems = new Set(['svg', 'symbol']);
 
 /**
  * Remove viewBox attr which coincides with a width/height box.
