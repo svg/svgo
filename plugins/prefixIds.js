@@ -180,7 +180,7 @@ export const fn = (_root, params, info) => {
                 node.name = prefixId(prefixGenerator, node.name);
                 return;
               }
-              if (node.type === 'Url' && node.value.length > 0) {
+              if (prefixIds && node.type === 'Url' && node.value.length > 0) {
                 const prefixed = prefixReference(
                   prefixGenerator,
                   unquote(node.value),
@@ -214,6 +214,10 @@ export const fn = (_root, params, info) => {
             .split(/\s+/)
             .map((name) => prefixId(prefixGenerator, name))
             .join(' ');
+        }
+
+        if (!prefixIds) {
+          return;
         }
 
         // prefix an href attribute value
