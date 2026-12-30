@@ -597,8 +597,8 @@ export const transformArc = (cursor, arc, transform) => {
       Math.PI;
   }
 
-  if (transform[0] < 0 !== transform[3] < 0) {
-    // Flip the sweep flag if coordinates are being flipped horizontally XOR vertically
+  if (transform[0] * transform[3] - transform[1] * transform[2] < 0) {
+    // Flip the sweep flag if the transform reverses orientation (negative determinant)
     arc[4] = 1 - arc[4];
   }
 
