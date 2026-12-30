@@ -249,6 +249,7 @@ const convertToShorts = (transforms, params) => {
       params.shortRotate &&
       transforms[i - 2]?.name === 'translate' &&
       transforms[i - 1].name === 'rotate' &&
+      transforms[i - 1].data.length === 1 &&
       transforms[i].name === 'translate' &&
       transforms[i - 2].data[0] === -transforms[i].data[0] &&
       transforms[i - 2].data[1] === -transforms[i].data[1]
