@@ -74,6 +74,48 @@ describe('coa', function () {
     );
   });
 
+  it('should create the output folder if it ends with a forward slash', async () => {
+    const inputs = ['test.svg', 'test.1.svg'].map((name) => {
+      const file = path.join(tempFolder, name);
+      fs.copyFileSync(path.join(svgFolderPath, name), file);
+      return file;
+    });
+    const originals = inputs.map((file) => fs.readFileSync(file, 'utf8'));
+
+    await runProgram([...inputs, '--output', `${tempFolder}/out/`, '--quiet']);
+
+    expect(inputs.map((file) => fs.readFileSync(file, 'utf8'))).toStrictEqual(
+      originals,
+    );
+    expect(fs.readdirSync(path.join(tempFolder, 'out')).sort()).toStrictEqual([
+      'test.1.svg',
+      'test.svg',
+    ]);
+  });
+
+  it('should write to the output folder if the input is a folder', async () => {
+    const inputFolder = path.join(tempFolder, 'in');
+    fs.cpSync(svgFolderPath, inputFolder, { recursive: true });
+    const inputs = ['test.svg', 'test.1.svg'].map((name) =>
+      path.join(inputFolder, name),
+    );
+    const originals = inputs.map((file) => fs.readFileSync(file, 'utf8'));
+
+    await runProgram([
+      inputFolder,
+      '--output',
+      `${tempFolder}/out/`,
+      '--quiet',
+    ]);
+
+    expect(inputs.map((file) => fs.readFileSync(file, 'utf8'))).toStrictEqual(
+      originals,
+    );
+    expect(fs.readdirSync(path.join(tempFolder, 'out'))).toEqual(
+      expect.arrayContaining(['test.1.svg', 'test.svg']),
+    );
+  });
+
   it('should optimize folder', async () => {
     const initWeight = calcFolderSvgWeight(svgFolderPath);
     await runProgram([
