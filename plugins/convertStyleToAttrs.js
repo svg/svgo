@@ -104,13 +104,16 @@ export const fn = (_root, params) => {
 
           regDeclarationBlock.lastIndex = 0;
           for (var rule; (rule = regDeclarationBlock.exec(styleValue));) {
-            if (!keepImportant || !rule[3]) {
-              styles.push([rule[1], rule[2]]);
-            }
+            styles.push([rule[1], rule[2], rule[3]]);
           }
 
           if (styles.length) {
             styles = styles.filter(function (style) {
+              if (keepImportant && style[2]) {
+                style[1] += '!important';
+                return true;
+              }
+
               if (style[0]) {
                 const prop = style[0].toLowerCase();
                 let val = style[1];
@@ -133,7 +136,7 @@ export const fn = (_root, params) => {
 
             if (styles.length) {
               node.attributes.style = styles
-                .map((declaration) => declaration.join(':'))
+                .map(([prop, value]) => `${prop}:${value}`)
                 .join(';');
             } else {
               delete node.attributes.style;
