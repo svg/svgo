@@ -1,0 +1,47 @@
+Keep styles that would be overridden by a stylesheet if they were attributes.
+
+See: https://github.com/svg/svgo/issues/1735
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <style>
+        .a { stroke: #000 }
+        .b:hover { fill: blue }
+        .c { font: 10px serif }
+        .d { stroke: #000 !important }
+        @media print { .e { stroke: #000 } }
+        g :not(.a) { stroke: #000 }
+    </style>
+    <path class="a" d="M0 0h9v9z" style="fill:red;stroke:none;stroke-width:2"/>
+    <path class="b" d="M0 0h9v9z" style="fill:red;stroke:none"/>
+    <text class="c" style="font-size:5px;fill:red">c</text>
+    <path class="d" d="M0 0h9v9z" style="fill:red!important;stroke:none!important"/>
+    <path class="e" d="M0 0h9v9z" style="fill:red;stroke:none"/>
+    <path class="f" d="M0 0h9v9z" style="fill:red;stroke:none"/>
+    <g>
+        <path class="g" d="M0 0h9v9z" style="fill:red;stroke:none"/>
+    </g>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <style>
+        .a { stroke: #000 }
+        .b:hover { fill: blue }
+        .c { font: 10px serif }
+        .d { stroke: #000 !important }
+        @media print { .e { stroke: #000 } }
+        g :not(.a) { stroke: #000 }
+    </style>
+    <path class="a" d="M0 0h9v9z" style="stroke:none" fill="red" stroke-width="2"/>
+    <path class="b" d="M0 0h9v9z" style="fill:red" stroke="none"/>
+    <text class="c" style="font-size:5px" fill="red">c</text>
+    <path class="d" d="M0 0h9v9z" style="stroke:none!important" fill="red"/>
+    <path class="e" d="M0 0h9v9z" style="stroke:none" fill="red"/>
+    <path class="f" d="M0 0h9v9z" fill="red" stroke="none"/>
+    <g>
+        <path class="g" d="M0 0h9v9z" style="stroke:none" fill="red"/>
+    </g>
+</svg>

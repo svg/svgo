@@ -1,0 +1,19 @@
+Don't fail on selectors that can't be evaluated, and keep the styles they set.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <style>
+        .a::before { stroke: #000 }
+    </style>
+    <path class="a" d="M0 0h9v9z" style="fill:red;stroke:none"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <style>
+        .a::before { stroke: #000 }
+    </style>
+    <path class="a" d="M0 0h9v9z" style="stroke:none" fill="red"/>
+</svg>
