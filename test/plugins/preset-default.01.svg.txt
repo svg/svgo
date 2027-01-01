@@ -1,0 +1,31 @@
+Disabling mergePaths keeps chart bars separate while converting each rectangle to a path.
+
+===
+
+<svg viewBox="0 0 24 24">
+    <g aria-label="bar">
+        <rect y="19" width="20" height="4"/>
+        <rect y="7" width="9" height="4"/>
+        <rect y="13" width="10" height="4"/>
+        <rect y="1" width="4" height="4"/>
+    </g>
+</svg>
+
+@@@
+
+<svg viewBox="0 0 24 24">
+    <g aria-label="bar">
+        <path d="M0 19h20v4H0z"/>
+        <path d="M0 7h9v4H0z"/>
+        <path d="M0 13h10v4H0z"/>
+        <path d="M0 1h4v4H0z"/>
+    </g>
+</svg>
+
+@@@
+
+{
+  "overrides": {
+    "mergePaths": false
+  }
+}
