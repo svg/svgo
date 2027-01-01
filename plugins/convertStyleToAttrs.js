@@ -1,4 +1,6 @@
 import { attrsGroups } from './_collections.js';
+import { collectStylesheet } from '../lib/style.js';
+import { matches } from '../lib/xast.js';
 
 /**
  * @typedef ConvertStyleToAttrsParams
@@ -62,6 +64,59 @@ const regStripComments = new RegExp(
 );
 
 /**
+ * Determines if the stylesheet rule may apply to the node. Selectors that can't
+ * be evaluated are assumed to match, so that styles are preserved.
+ *
+ * @param {import('../lib/types.js').XastElement} node
+ * @param {string} selector
+ * @param {import('../lib/types.js').Stylesheet['parents']} parents
+ * @returns {boolean}
+ */
+const mayMatch = (node, selector, parents) => {
+  // pseudo-classes were removed from the selector, which may leave an empty
+  // compound selector at the end, for example `:not(.a)` or `g > :hover`
+  const subject = /(?:^|[\s>+~])$/.test(selector) ? `${selector}*` : selector;
+  try {
+    return matches(node, subject, parents);
+  } catch {
+    return true;
+  }
+};
+
+/**
+ * Collects the properties that stylesheet rules may set on the node. Those
+ * rules take precedence over presentation attributes, but not over the style
+ * attribute.
+ *
+ * @param {import('../lib/types.js').Stylesheet} stylesheet
+ * @param {import('../lib/types.js').XastElement} node
+ * @returns {Set<string>}
+ */
+const collectStylesheetProps = ({ rules, parents }, node) => {
+  /** @type {Set<string>} */
+  const props = new Set();
+  for (const { selector, declarations } of rules) {
+    if (mayMatch(node, selector, parents)) {
+      for (const { name } of declarations) {
+        props.add(name.toLowerCase());
+      }
+    }
+  }
+  return props;
+};
+
+/**
+ * @param {Set<string>} stylesheetProps
+ * @param {string} prop
+ * @returns {boolean}
+ */
+const isSetByStylesheet = (stylesheetProps, prop) =>
+  stylesheetProps.has(prop) ||
+  stylesheetProps.has('all') ||
+  (prop.startsWith('font-') && stylesheetProps.has('font')) ||
+  (prop.startsWith('marker-') && stylesheetProps.has('marker'));
+
+/**
  * Convert style in attributes. Cleanups comments and illegal declarations (without colon) as a side effect.
  *
  * @example
@@ -79,8 +134,9 @@ const regStripComments = new RegExp(
  * @type {import('../lib/types.js').Plugin<ConvertStyleToAttrsParams>}
  * @since 0.0.1
  */
-export const fn = (_root, params) => {
+export const fn = (root, params) => {
   const { keepImportant = false } = params;
+  const stylesheet = collectStylesheet(root);
   return {
     element: {
       enter: (node) => {
@@ -105,15 +161,28 @@ export const fn = (_root, params) => {
           regDeclarationBlock.lastIndex = 0;
           for (var rule; (rule = regDeclarationBlock.exec(styleValue));) {
             if (!keepImportant || !rule[3]) {
-              styles.push([rule[1], rule[2]]);
+              styles.push([rule[1], rule[2], rule[3]]);
             }
           }
 
           if (styles.length) {
+            const stylesheetProps = collectStylesheetProps(stylesheet, node);
+
             styles = styles.filter(function (style) {
               if (style[0]) {
                 const prop = style[0].toLowerCase();
                 let val = style[1];
+
+                // as an attribute it would be overridden by the stylesheet
+                if (
+                  stylingProps.has(prop) &&
+                  isSetByStylesheet(stylesheetProps, prop)
+                ) {
+                  if (style[2]) {
+                    style[1] += '!important';
+                  }
+                  return true;
+                }
 
                 if (rQuotedString.test(val)) {
                   val = val.slice(1, -1);
@@ -133,7 +202,7 @@ export const fn = (_root, params) => {
 
             if (styles.length) {
               node.attributes.style = styles
-                .map((declaration) => declaration.join(':'))
+                .map(([prop, value]) => `${prop}:${value}`)
                 .join(';');
             } else {
               delete node.attributes.style;
