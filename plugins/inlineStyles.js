@@ -106,74 +106,84 @@ export const fn = (root, params) => {
         }
 
         // collect selectors
-        csstree.walk(cssAst, {
-          visit: 'Rule',
-          /**
-           * @this {csstree.WalkContext}
-           * @param {csstree.Rule} node
-           */
-          enter(node) {
-            const atrule = this.atrule;
+        csstree.walk(cssAst, function (node) {
+          if (node.type !== 'Rule') {
+            return;
+          }
 
-            // skip media queries not included into useMqs param
-            let mediaQuery = '';
-            if (atrule != null) {
-              mediaQuery = atrule.name;
-              if (atrule.prelude != null) {
-                mediaQuery += ` ${csstree.generate(atrule.prelude)}`;
-              }
+          // Rules with CSS nesting or other unparsed content must be left as
+          // they are. Their nested rules cannot be inlined, and walking into
+          // them would treat relative selectors as top-level selectors.
+          if (
+            node.block.children.some((child) => child.type !== 'Declaration')
+          ) {
+            return this.skip;
+          }
+
+          const atrule = this.atrule;
+
+          // skip media queries not included into useMqs param
+          let mediaQuery = '';
+          if (atrule != null) {
+            mediaQuery = atrule.name;
+            if (atrule.prelude != null) {
+              mediaQuery += ` ${csstree.generate(atrule.prelude)}`;
             }
-            if (!useMqs.includes(mediaQuery)) {
-              return;
-            }
+          }
+          if (!useMqs.includes(mediaQuery)) {
+            return this.skip;
+          }
 
-            if (node.prelude.type === 'SelectorList') {
-              node.prelude.children.forEach((childNode, item) => {
-                if (childNode.type === 'Selector') {
-                  /**
-                   * @type {{
-                   *   item: csstree.ListItem<csstree.CssNode>,
-                   *   list: csstree.List<csstree.CssNode>
-                   * }[]}
-                   */
-                  const pseudos = [];
+          if (node.prelude.type === 'SelectorList') {
+            node.prelude.children.forEach((childNode, item) => {
+              if (childNode.type === 'Selector') {
+                /**
+                 * @type {{
+                 *   item: csstree.ListItem<csstree.CssNode>,
+                 *   list: csstree.List<csstree.CssNode>
+                 * }[]}
+                 */
+                const pseudos = [];
 
-                  childNode.children.forEach(
-                    (grandchildNode, grandchildItem, grandchildList) => {
-                      const isPseudo =
-                        grandchildNode.type === 'PseudoClassSelector' ||
-                        grandchildNode.type === 'PseudoElementSelector';
+                childNode.children.forEach(
+                  (grandchildNode, grandchildItem, grandchildList) => {
+                    const isPseudo =
+                      grandchildNode.type === 'PseudoClassSelector' ||
+                      grandchildNode.type === 'PseudoElementSelector';
 
-                      if (
-                        isPseudo &&
-                        !preservedPseudos.includes(grandchildNode.name)
-                      ) {
-                        pseudos.push({
-                          item: grandchildItem,
-                          list: grandchildList,
-                        });
-                      }
-                    },
-                  );
-
-                  const pseudoSelectors = csstree.generate({
-                    type: 'Selector',
-                    children: new csstree.List().fromArray(
-                      pseudos.map((pseudo) => pseudo.item.data),
-                    ),
-                  });
-
-                  if (usePseudos.includes(pseudoSelectors)) {
-                    for (const pseudo of pseudos) {
-                      pseudo.list.remove(pseudo.item);
+                    if (
+                      isPseudo &&
+                      !preservedPseudos.includes(grandchildNode.name)
+                    ) {
+                      pseudos.push({
+                        item: grandchildItem,
+                        list: grandchildList,
+                      });
                     }
-                  }
+                  },
+                );
 
-                  selectors.push({ node: childNode, rule: node, item: item });
+                const pseudoSelectors = csstree.generate({
+                  type: 'Selector',
+                  children: new csstree.List().fromArray(
+                    pseudos.map((pseudo) => pseudo.item.data),
+                  ),
+                });
+
+                if (usePseudos.includes(pseudoSelectors)) {
+                  for (const pseudo of pseudos) {
+                    pseudo.list.remove(pseudo.item);
+                  }
                 }
-              });
-            }
-          },
+
+                selectors.push({ node: childNode, rule: node, item: item });
+              }
+            });
+          }
+
+          // Nested rules are not processed above, so no need to walk this
+          // rule's block.
+          return this.skip;
         });
       },
     },
