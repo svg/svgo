@@ -1,0 +1,21 @@
+Declarations in a nested at-rule must not be inlined into the parent rule.
+
+See: https://github.com/svg/svgo/issues/2385
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+  <style><![CDATA[.a{fill:red;@media print{fill:blue}}]]></style>
+  <g class="a"><path class="b" d="M0 0h10v10H0z"/></g>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+    <style>
+        <![CDATA[.a{fill:red;@media print{fill:blue}}]]>
+    </style>
+    <g class="a">
+        <path class="b" d="M0 0h10v10H0z"/>
+    </g>
+</svg>
