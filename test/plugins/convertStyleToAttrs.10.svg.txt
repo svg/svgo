@@ -1,0 +1,21 @@
+Don't drop important styles if other styles of the element are converted.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M0 0h9v9z" style="fill:red!important;stroke:blue"/>
+    <path d="M0 0h9v9z" style="fill:blue;fill:red !important"/>
+    <path d="M0 0h9v9z" style="stroke:blue;mix-blend-mode:multiply!important"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <path d="M0 0h9v9z" style="fill:red!important" stroke="blue"/>
+    <path d="M0 0h9v9z" style="fill:red!important" fill="blue"/>
+    <path d="M0 0h9v9z" style="mix-blend-mode:multiply!important" stroke="blue"/>
+</svg>
+
+@@@
+
+{ "keepImportant": true }
