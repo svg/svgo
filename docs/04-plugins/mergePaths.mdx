@@ -14,3 +14,39 @@ svgo:
 ---
 
 Merge multiple paths into one.
+
+## Keep Chart Bars Separate
+
+Suppose you want to highlight the bottom bar in this chart by setting `fill` on the first child of the group.
+
+```xml
+<svg viewBox="0 0 24 24">
+  <g aria-label="bar">
+    <rect y="19" width="20" height="4"/>
+    <rect y="7" width="9" height="4"/>
+    <rect y="13" width="10" height="4"/>
+    <rect y="1" width="4" height="4"/>
+  </g>
+</svg>
+```
+
+In [preset-default](/docs/preset-default/), [convertShapeToPath](/docs/plugins/convertShapeToPath/) turns the rectangles into paths. Then `mergePaths` combines all four into one `<path>`. The chart looks the same, but setting `fill` on that first child now changes every bar.
+
+To keep one path per bar, disable `mergePaths` in the preset.
+
+```js title="svgo.config.mjs"
+export default {
+  plugins: [
+    {
+      name: 'preset-default',
+      params: {
+        overrides: {
+          mergePaths: false,
+        },
+      },
+    },
+  ],
+};
+```
+
+If you need to update each bar's `width`, use `convertShapeToPath: false` instead. This keeps the bars as `<rect>` elements and still lets SVGO merge paths elsewhere in the chart.
