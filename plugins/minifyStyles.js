@@ -121,10 +121,20 @@ export const fn = (_root, { usage, ...params }) => {
             styleNode.children[0].type === 'cdata'
           ) {
             const cssText = styleNode.children[0].value;
-            const minified = csso.minify(cssText, {
+            let parseError = false;
+            const ast = csso.syntax.parse(cssText, {
+              onParseError() {
+                parseError = true;
+              },
+            });
+            if (parseError || hasUnsupportedAtRule(ast)) {
+              continue;
+            }
+            const compressed = csso.syntax.compress(ast, {
               ...params,
               usage: cssoUsage,
-            }).css;
+            });
+            const minified = csso.syntax.generate(compressed.ast);
 
             if (minified.length === 0) {
               detachNodeFromParent(styleNode, styleNodeParent);
@@ -154,3 +164,28 @@ export const fn = (_root, { usage, ...params }) => {
     },
   };
 };
+
+/**
+ * CSSO can parse nested at-rules and imports after layer statements,
+ * but may drop them or fail during compression.
+ *
+ * @param {import('css-tree').CssNode} ast
+ */
+function hasUnsupportedAtRule(ast) {
+  let seenLayer = false;
+  return (
+    csso.syntax.find(ast, function (node) {
+      if (node.type !== 'Atrule') {
+        return false;
+      }
+      if (this.rule != null) {
+        return true;
+      }
+      const name = node.name.toLowerCase();
+      if (name === 'layer' && node.block == null) {
+        seenLayer = true;
+      }
+      return seenLayer && name === 'import';
+    }) != null
+  );
+}

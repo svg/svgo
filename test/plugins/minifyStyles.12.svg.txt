@@ -1,0 +1,49 @@
+Keep stylesheets that CSSO cannot safely compress, but minify unrelated styles.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <style>
+        <![CDATA[.a{fill:red;&:hover{fill:blue}}]]>
+    </style>
+    <style>
+        .a{@media print{.b{fill:blue}}}
+    </style>
+    <style>
+        .a{fill:red;@media print{fill:blue}}
+    </style>
+    <style>
+        <![CDATA[@media (width >= 300px){.a{fill:red}}]]>
+    </style>
+    <style>
+        <![CDATA[@layer base;@import "theme.css";.a{fill:red}]]>
+    </style>
+    <style>
+        .b { fill: blue }
+    </style>
+    <g class="a b"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <style>
+        <![CDATA[.a{fill:red;&:hover{fill:blue}}]]>
+    </style>
+    <style>
+        .a{@media print{.b{fill:blue}}}
+    </style>
+    <style>
+        .a{fill:red;@media print{fill:blue}}
+    </style>
+    <style>
+        <![CDATA[@media (width >= 300px){.a{fill:red}}]]>
+    </style>
+    <style>
+        <![CDATA[@layer base;@import "theme.css";.a{fill:red}]]>
+    </style>
+    <style>
+        .b{fill:#00f}
+    </style>
+    <g class="a b"/>
+</svg>
