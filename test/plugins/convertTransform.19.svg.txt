@@ -1,0 +1,17 @@
+A matrix must not reduce the precision of an independent scale.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g transform="matrix(.25 0 0 -.25 0 10) scale(.125)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g transform="matrix(.25 0 0 -.25 0 10)scale(.125)"/>
+</svg>
+
+@@@
+
+{"collapseIntoOne":false}

@@ -1,0 +1,19 @@
+Keep small gradient scales when rounding the decomposition would distort them (#1268).
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <radialGradient id="d" gradientTransform="matrix(.001 .001 -.002 .002 85.201 25.541)"/>
+    <radialGradient id="f" gradientTransform="matrix(.001 .002 -.002 .001 29.401 9.9406)"/>
+    <g transform="matrix(.00007 .00007 -7 7 0 0)"/>
+    <g transform="matrix(100000 1 100000.1 1 0 0)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <radialGradient id="d" gradientTransform="matrix(.001 .001 -.002 .002 85.201 25.541)"/>
+    <radialGradient id="f" gradientTransform="matrix(.001 .002 -.002 .001 29.401 9.94)"/>
+    <g transform="matrix(.00007 .00007 -7 7 0 0)"/>
+    <g transform="matrix(100000 1 100000.1 1 0 0)"/>
+</svg>
