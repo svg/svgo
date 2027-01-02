@@ -1,0 +1,19 @@
+Preserve the precision of products when collapsing transforms (#1810).
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g transform="matrix(.25 0 0 -.25 0 10) scale(.5)"/>
+    <g transform="matrix(.5 0 0 .5 0 0) scale(.05)"/>
+    <g transform="matrix(.5 0 0 .5 0 0) matrix(.5 0 0 .5 0 0)"/>
+    <g transform="matrix(.01 0 0 .01 0 1) rotate(.12)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g transform="matrix(.125 0 0 -.125 0 10)"/>
+    <g transform="scale(.025)"/>
+    <g transform="scale(.25)"/>
+    <g transform="matrix(.01 .00002 -.00002 .01 0 1)"/>
+</svg>

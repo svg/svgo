@@ -26,6 +26,8 @@ import {
  * @property {number=} degPrecision
  * @property {number} floatPrecision
  * @property {number} transformPrecision
+ * @property {boolean} inferPrecision
+ * @property {boolean=} hasMatrix
  * @property {boolean} matrixToTransform
  * @property {boolean} shortTranslate
  * @property {boolean} shortScale
@@ -78,6 +80,7 @@ export const fn = (_root, params) => {
     degPrecision,
     floatPrecision,
     transformPrecision,
+    inferPrecision: params.transformPrecision == null,
     matrixToTransform,
     shortTranslate,
     shortScale,
@@ -115,12 +118,13 @@ const convertTransform = (item, attrName, params) => {
   let data = transform2js(item.attributes[attrName]);
   params = definePrecision(data, params);
 
-  if (params.collapseIntoOne && data.length > 1) {
+  const collapsed = params.collapseIntoOne && data.length > 1;
+  if (collapsed) {
     data = [transformsMultiply(data)];
   }
 
   if (params.convertToShorts) {
-    data = convertToShorts(data, params);
+    data = convertToShorts(data, params, collapsed);
   } else {
     data.forEach((item) => roundTransform(item, params));
   }
@@ -158,13 +162,8 @@ const definePrecision = (data, { ...newParams }) => {
     }
   }
   let numberOfDigits = newParams.transformPrecision;
-  // Limit transform precision with matrix one. Calculating with larger precision doesn't add any value.
+  newParams.hasMatrix = matrixData.length > 0;
   if (matrixData.length) {
-    newParams.transformPrecision = Math.min(
-      newParams.transformPrecision,
-      Math.max.apply(Math, matrixData.map(floatDigits)) ||
-        newParams.transformPrecision,
-    );
     numberOfDigits = Math.max.apply(
       Math,
       matrixData.map(
@@ -195,22 +194,88 @@ const floatDigits = (n) => {
 };
 
 /**
+ * Compare the lengths of the transformed unit vectors independently. A large
+ * scale on one axis can otherwise hide a small scale on the other.
+ *
+ * @param {number[]} original
+ * @param {number[]} rounded
+ * @param {TransformItem[]} transforms
+ * @param {TransformParams} params
+ * @param {boolean} collapsed
+ * @returns {boolean}
+ */
+const preservesMatrix = (original, rounded, transforms, params, collapsed) => {
+  const result = transformsMultiply(transforms).data;
+  // A longer product can now make a rotation about a distant center shorter.
+  // Check that rounding its angle did not move the origin.
+  if (collapsed) {
+    const tolerance = 10 ** -params.floatPrecision;
+    if (
+      Math.abs(result[4] - original[4]) > tolerance ||
+      Math.abs(result[5] - original[5]) > tolerance
+    ) {
+      return false;
+    }
+  }
+  // Keep the relative precision of a unit coordinate or the matrix's own
+  // precision, whichever is higher. The rounded matrix is the fallback.
+  const tolerance =
+    10 ** -Math.max(params.transformPrecision, params.floatPrecision);
+  for (const i of [0, 2]) {
+    const scale = Math.hypot(original[i], original[i + 1]);
+    const error = Math.abs(Math.hypot(result[i], result[i + 1]) - scale);
+    if (
+      error > scale * tolerance &&
+      error > Math.abs(Math.hypot(rounded[i], rounded[i + 1]) - scale)
+    ) {
+      return false;
+    }
+  }
+  // Nearly parallel columns can retain their lengths but lose rank.
+  return (
+    rounded[0] * rounded[3] === rounded[1] * rounded[2] ||
+    !transforms.some((item) => item.name === 'scale' && item.data.includes(0))
+  );
+};
+
+/**
  * Convert transforms to the shorthand alternatives.
  *
  * @param {TransformItem[]} transforms
  * @param {TransformParams} params
+ * @param {boolean} collapsed
  * @returns {TransformItem[]}
  */
-const convertToShorts = (transforms, params) => {
+const convertToShorts = (transforms, params, collapsed) => {
   for (let i = 0; i < transforms.length; i++) {
     let transform = transforms[i];
 
     // convert matrix to the short aliases
     if (params.matrixToTransform && transform.name === 'matrix') {
-      const decomposed = matrixToTransform(transform, params);
+      // Infer precision only for shorthand, using the matrix after any
+      // multiplication. Leave the fallback and independent scales alone.
+      const matrix = roundTransform({ ...transform }, params);
+      const options = { ...params };
+      if (params.hasMatrix) {
+        const linear = matrix.data.slice(0, 4);
+        options.transformPrecision =
+          Math.max(...linear.map(floatDigits)) || params.transformPrecision;
+      }
+      const decomposed = matrixToTransform(
+        transform,
+        params.inferPrecision ? options : params,
+      );
       if (
         js2transform(decomposed, params).length <=
-        js2transform([transform], params).length
+          js2transform([matrix], params).length &&
+        (!params.hasMatrix ||
+          preservesMatrix(
+            transform.data,
+            matrix.data,
+            decomposed,
+            options,
+            collapsed,
+          ))
       ) {
         transforms.splice(i, 1, ...decomposed);
       }

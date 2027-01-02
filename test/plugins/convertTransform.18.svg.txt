@@ -1,0 +1,19 @@
+Honor explicit transformPrecision even when the matrix has fewer decimal places.
+
+===
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g transform="matrix(.001 .001 -.001 .001 0 0)"/>
+    <g transform="matrix(1.5e-7 0 0 1.5e-7 0 0)"/>
+</svg>
+
+@@@
+
+<svg xmlns="http://www.w3.org/2000/svg">
+    <g transform="rotate(45)scale(.00141421)"/>
+    <g transform="scale(1.5e-7)"/>
+</svg>
+
+@@@
+
+{"transformPrecision":8}
